@@ -119,7 +119,8 @@ Screens (the whole app):
 - [ ] 7.2 Auto-start registered on first run (`app.setLoginItemSettings`), launched hidden.
 - [ ] 7.3 Updates with electron-updater from this repo's GitHub Releases: check on start and every 6
   hours, download in the background, install on the next quit or after "Restart to update".
-- [ ] 7.4 (human) Code signing certificate. Without it Windows SmartScreen warns on first install; the
+- [ ] 7.4 (human, postponed) Code signing certificate. Owner decision (2026-12-24): release unsigned for now.
+  Without it Windows SmartScreen warns on first install; the
   README explains "More info, Run anyway" until the owner buys one. Signing secrets live only in GitHub
   Secrets. Options checked on 2026-12-24: a Certum "Open Source Code Signing" certificate (cheapest, needs
   an open-source license on this repo and shows the owner's personal name), a regular OV certificate
