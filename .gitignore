@@ -1,0 +1,13 @@
+node_modules/
+out/
+dist/
+release/
+.env
+.env.*
+!.env.example
+*.log
+*.pfx
+*.p12
+.DS_Store
+.claude/worktrees/
+.claude/settings.local.json
