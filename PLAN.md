@@ -28,7 +28,7 @@ Screens (the whole app):
   `test`, `build`, `dist`.
 - [x] 0.2 Security defaults from `AGENTS.md`: context isolation, sandbox, CSP, single instance, external
   links only over `https:`. A typed preload API with argument validation and its unit tests.
-- [ ] 0.3 Design system: Tailwind CSS 4 with the POS web colors, radius and fonts (bundled, no network
+- [x] 0.3 Design system: Tailwind CSS 4 with the POS web colors, radius and fonts (bundled, no network
   fonts), light and dark themes from the system, a few base components (button, card, switch, select,
   status pill). Window about 420 x 640, not a full-screen app.
 - [ ] 0.4 Languages: Turkish and English, following the system language, switchable in Settings. All text

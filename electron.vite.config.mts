@@ -1,3 +1,4 @@
+import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'electron-vite'
 import type { Plugin } from 'vite'
@@ -23,6 +24,11 @@ export default defineConfig(({ command }) => ({
   main: {},
   preload: {},
   renderer: {
-    plugins: [react(), cspMeta(command === 'serve' ? 'development' : 'production')],
+    plugins: [react(), tailwindcss(), cspMeta(command === 'serve' ? 'development' : 'production')],
+    build: {
+      minify: true,
+      // Fonts stay files: the CSP does not allow `data:` fonts.
+      assetsInlineLimit: 0,
+    },
   },
 }))
