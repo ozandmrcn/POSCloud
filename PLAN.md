@@ -45,8 +45,9 @@ Screens (the whole app):
 - [ ] 1.1 Sign-in screen: email and password, one button, generic error text ("Email or password is
   wrong"), clear message for no internet and for too many attempts. The password goes only to the main
   process and is never stored.
-- [ ] 1.2 Business picker: list the user's businesses (name only). A business the user cannot manage
-  printers for is shown greyed out with "Only the owner can connect printers".
+- [ ] 1.2 Business picker: list the user's businesses (name only). Anyone the owner allowed to connect
+  printers (the owner always, staff with the printer permission) can pick a business. A business where the
+  user lacks that permission is shown greyed out with "Ask the business owner for printer permission".
 - [ ] 1.3 Pairing (backend 21.2): pair the PC with the chosen business, name it after the Windows computer
   name (editable later), store the device id and secret with `safeStorage`, then discard the user tokens.
 - [ ] 1.4 Stay connected: exchange the device secret for a device token when needed and before it
@@ -120,7 +121,12 @@ Screens (the whole app):
   hours, download in the background, install on the next quit or after "Restart to update".
 - [ ] 7.4 (human) Code signing certificate. Without it Windows SmartScreen warns on first install; the
   README explains "More info, Run anyway" until the owner buys one. Signing secrets live only in GitHub
-  Secrets.
+  Secrets. Options checked on 2026-12-24: a Certum "Open Source Code Signing" certificate (cheapest, needs
+  an open-source license on this repo and shows the owner's personal name), a regular OV certificate
+  (paid yearly, a hardware key or cloud signing is mandatory), or a free signing program for open-source
+  projects (SignPath Foundation, if the project qualifies). Microsoft's own signing service does not
+  accept individuals outside the USA and Canada. No option removes the warning on day one: it fades as
+  downloads build reputation.
 - [ ] 7.5 Release workflow (`.github/workflows/release.yml`): on a `v*` tag on `main`, build the
   installer on `windows-latest` with `POS_API_URL` from a repository variable and publish it to GitHub
   Releases. The web Printers app links to the latest release.
