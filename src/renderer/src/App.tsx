@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react'
 import type { Language } from '../../shared/i18n'
 import { Home } from './screens/Home'
 import { Settings } from './screens/Settings'
+import { SignIn } from './screens/SignIn'
 
 export function App() {
-  const [screen, setScreen] = useState<'home' | 'settings'>('home')
+  const [screen, setScreen] = useState<'signIn' | 'home' | 'settings'>('signIn')
   const [language, setLanguage] = useState<Language | null>(null)
   const [version, setVersion] = useState('')
 
@@ -22,7 +23,9 @@ export function App() {
 
   return (
     <main className="flex min-h-screen flex-col gap-4 p-4">
-      {screen === 'home' ? (
+      {screen === 'signIn' ? (
+        <SignIn language={language} onSignedIn={() => setScreen('home')} />
+      ) : screen === 'home' ? (
         <Home language={language} onOpenSettings={() => setScreen('settings')} />
       ) : (
         <Settings

@@ -7,4 +7,13 @@ export const en = {
   languageTurkish: 'Türkçe',
   languageEnglish: 'English',
   version: 'Version {version}',
+  signInSubtitle: 'Sign in with your account to connect this PC.',
+  email: 'Email',
+  password: 'Password',
+  signIn: 'Sign in',
+  signingIn: 'Signing in...',
+  signInErrorInvalid: 'Email or password is wrong',
+  signInErrorNoInternet: 'No internet connection. Check your network and try again.',
+  signInErrorRateLimited: 'Too many attempts. Wait a moment and try again.',
+  signInErrorUnknown: 'Could not sign in right now. Try again.',
 }

@@ -1,7 +1,7 @@
 import type { IpcMain, IpcMainInvokeEvent } from 'electron'
 import { describe, expect, it } from 'vitest'
 import { registerIpc, type IpcHandlers } from './ipc'
-import { IpcValidationError, noArgs, singleArg } from './ipc-validation'
+import { IpcValidationError, isLoginInput, noArgs, singleArg } from './ipc-validation'
 
 const appUrl = 'file:///C:/app/out/renderer/index.html'
 const isText = (value: unknown): value is string => typeof value === 'string'
@@ -18,6 +18,21 @@ describe('argument parsers', () => {
     expect(() => parse([])).toThrow(IpcValidationError)
     expect(() => parse([1])).toThrow(IpcValidationError)
     expect(() => parse(['a', 'b'])).toThrow(IpcValidationError)
+  })
+
+  it('validates login input without echoing the password on failure', () => {
+    const parse = singleArg(isLoginInput)
+    expect(parse([{ email: 'owner@example.test', password: 'secret-value' }])).toEqual([
+      { email: 'owner@example.test', password: 'secret-value' },
+    ])
+    expect(() => parse([{ email: '', password: 'secret-value' }])).toThrow(IpcValidationError)
+    try {
+      parse([{ email: 'owner@example.test', password: 'x'.repeat(129) }])
+      throw new Error('Expected validation error')
+    } catch (error) {
+      expect(error).toBeInstanceOf(IpcValidationError)
+      expect((error as Error).message).not.toContain('xxx')
+    }
   })
 })
 

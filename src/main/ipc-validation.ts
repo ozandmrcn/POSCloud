@@ -1,4 +1,5 @@
 // The renderer is not trusted: every argument it sends is checked here before it is used.
+import type { LoginInput } from '../shared/ipc'
 
 export class IpcValidationError extends Error {
   constructor(message: string) {
@@ -21,4 +22,17 @@ export function singleArg<T>(isValid: (value: unknown) => value is T): ArgsParse
     if (args.length !== 1 || !isValid(value)) throw new IpcValidationError('Invalid argument')
     return [value]
   }
+}
+
+export function isLoginInput(value: unknown): value is LoginInput {
+  if (typeof value !== 'object' || value === null) return false
+  const record = value as Record<string, unknown>
+  if (typeof record.email !== 'string' || typeof record.password !== 'string') return false
+  const email = record.email.trim()
+  return (
+    email.length >= 1 &&
+    email.length <= 254 &&
+    record.password.length >= 1 &&
+    record.password.length <= 128
+  )
 }

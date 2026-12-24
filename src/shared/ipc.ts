@@ -5,10 +5,30 @@ export interface AppInfo {
   version: string
 }
 
+export type BusinessRole = 'OWNER' | 'CASHIER' | 'WAITER'
+
+export interface BusinessSummary {
+  businessId: string
+  businessName: string
+  role: BusinessRole
+  status: string
+}
+
+export interface LoginInput {
+  email: string
+  password: string
+}
+
+export type LoginErrorCode = 'invalid_credentials' | 'rate_limited' | 'no_internet' | 'unknown'
+
+export type LoginResult =
+  { ok: true; businesses: BusinessSummary[] } | { ok: false; error: LoginErrorCode }
+
 export interface IpcContract {
   'app:getInfo': { args: []; result: AppInfo }
   'settings:getLanguage': { args: []; result: Language }
   'settings:setLanguage': { args: [Language]; result: Language }
+  'auth:login': { args: [LoginInput]; result: LoginResult }
 }
 
 export type IpcChannel = keyof IpcContract
@@ -18,4 +38,5 @@ export interface PosCloudApi {
   getAppInfo: () => Promise<AppInfo>
   getLanguage: () => Promise<Language>
   setLanguage: (language: Language) => Promise<Language>
+  login: (input: LoginInput) => Promise<LoginResult>
 }

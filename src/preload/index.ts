@@ -14,6 +14,7 @@ const api: PosCloudApi = {
   getAppInfo: () => invoke('app:getInfo'),
   getLanguage: () => invoke('settings:getLanguage'),
   setLanguage: (language) => invoke('settings:setLanguage', language),
+  login: (input) => invoke('auth:login', input),
 }
 
 contextBridge.exposeInMainWorld('posCloud', api)

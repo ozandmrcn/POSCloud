@@ -1,8 +1,10 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, ipcMain } from 'electron'
+import { apiUrl } from './config'
 import { createHandlers } from './handlers'
 import { denyPermissions, hardenApp } from './harden'
 import { registerIpc } from './ipc'
+import { MemorySessionStore } from './session-store'
 import { appUrl, createMainWindow } from './window'
 
 let mainWindow: BrowserWindow | null = null
@@ -36,6 +38,8 @@ function start(): void {
       version: app.getVersion(),
       systemLocale: app.getPreferredSystemLanguages()[0] ?? app.getLocale(),
       settingsFile: join(app.getPath('userData'), 'settings.json'),
+      apiUrl: apiUrl(),
+      sessionStore: new MemorySessionStore(),
     })
     registerIpc(ipcMain, handlers, appUrl())
     showMainWindow()

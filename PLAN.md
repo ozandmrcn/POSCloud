@@ -42,7 +42,7 @@ Screens (the whole app):
 
 ## Phase 1: Sign in and choose the business
 
-- [ ] 1.1 Sign-in screen: email and password, one button, generic error text ("Email or password is
+- [x] 1.1 Sign-in screen: email and password, one button, generic error text ("Email or password is
   wrong"), clear message for no internet and for too many attempts. The password goes only to the main
   process and is never stored.
 - [ ] 1.2 Business picker: list the user's businesses (name only). Anyone the owner allowed to connect
