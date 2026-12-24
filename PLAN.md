@@ -35,7 +35,7 @@ Screens (the whole app):
   in two message files; a test checks both have the same keys. Turkish characters render correctly.
 - [x] 0.5 Configuration: `POS_API_URL` from the build environment, `.env.example` with a placeholder,
   extend the existing `.gitignore` if the scaffold adds new output folders.
-- [ ] 0.6 CI (`.github/workflows/ci.yml`) on `windows-latest`: install, typecheck, lint, format check,
+- [x] 0.6 CI (`.github/workflows/ci.yml`) on `windows-latest`: install, typecheck, lint, format check,
   unit tests, build. No secrets needed.
 - [ ] 0.7 `README.md` for people who will use the app (what it does, download, first steps) and a short
   section for developers. Nothing about our servers.
