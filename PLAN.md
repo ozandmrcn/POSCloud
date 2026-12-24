@@ -23,7 +23,7 @@ Screens (the whole app):
 
 ## Phase 0: Foundation
 
-- [ ] 0.1 Scaffold with electron-vite: React and TypeScript strict in main, preload and renderer;
+- [x] 0.1 Scaffold with electron-vite: React and TypeScript strict in main, preload and renderer;
   `src/shared` for the IPC contract. Scripts: `dev`, `typecheck`, `lint`, `format`, `format:check`,
   `test`, `build`, `dist`.
 - [ ] 0.2 Security defaults from `AGENTS.md`: context isolation, sandbox, CSP, single instance, external

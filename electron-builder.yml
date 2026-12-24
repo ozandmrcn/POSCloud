@@ -1,0 +1,10 @@
+appId: com.poscloud.desktop
+productName: POS Cloud
+directories:
+  output: release
+  buildResources: resources
+files:
+  - out/**
+  - package.json
+win:
+  target: nsis
