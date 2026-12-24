@@ -1,7 +1,8 @@
+import { join } from 'node:path'
 import { app, BrowserWindow, ipcMain } from 'electron'
+import { createHandlers } from './handlers'
 import { denyPermissions, hardenApp } from './harden'
 import { registerIpc } from './ipc'
-import { noArgs } from './ipc-validation'
 import { appUrl, createMainWindow } from './window'
 
 let mainWindow: BrowserWindow | null = null
@@ -31,11 +32,12 @@ function start(): void {
 
   void app.whenReady().then(() => {
     denyPermissions()
-    registerIpc(
-      ipcMain,
-      { 'app:getInfo': { parse: noArgs, run: () => ({ version: app.getVersion() }) } },
-      appUrl(),
-    )
+    const handlers = createHandlers({
+      version: app.getVersion(),
+      systemLocale: app.getPreferredSystemLanguages()[0] ?? app.getLocale(),
+      settingsFile: join(app.getPath('userData'), 'settings.json'),
+    })
+    registerIpc(ipcMain, handlers, appUrl())
     showMainWindow()
   })
 }

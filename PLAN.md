@@ -31,7 +31,7 @@ Screens (the whole app):
 - [x] 0.3 Design system: Tailwind CSS 4 with the POS web colors, radius and fonts (bundled, no network
   fonts), light and dark themes from the system, a few base components (button, card, switch, select,
   status pill). Window about 420 x 640, not a full-screen app.
-- [ ] 0.4 Languages: Turkish and English, following the system language, switchable in Settings. All text
+- [x] 0.4 Languages: Turkish and English, following the system language, switchable in Settings. All text
   in two message files; a test checks both have the same keys. Turkish characters render correctly.
 - [ ] 0.5 Configuration: `POS_API_URL` from the build environment, `.env.example` with a placeholder,
   extend the existing `.gitignore` if the scaffold adds new output folders.

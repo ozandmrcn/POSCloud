@@ -1,6 +1,6 @@
 import type { IpcMain, IpcMainInvokeEvent } from 'electron'
 import { describe, expect, it } from 'vitest'
-import { registerIpc } from './ipc'
+import { registerIpc, type IpcHandlers } from './ipc'
 import { IpcValidationError, noArgs, singleArg } from './ipc-validation'
 
 const appUrl = 'file:///C:/app/out/renderer/index.html'
@@ -31,11 +31,8 @@ describe('registerIpc', () => {
         listener = registered
       },
     }
-    registerIpc(
-      ipcMain,
-      { 'app:getInfo': { parse: noArgs, run: () => ({ version: '1.2.3' }) } },
-      appUrl,
-    )
+    const handlers = { 'app:getInfo': { parse: noArgs, run: () => ({ version: '1.2.3' }) } }
+    registerIpc(ipcMain, handlers as unknown as IpcHandlers, appUrl)
     if (!listener) throw new Error('No handler registered')
     return listener
   }

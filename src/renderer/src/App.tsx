@@ -1,13 +1,37 @@
-import { Card } from './components/Card'
-import { StatusPill } from './components/StatusPill'
+import { useEffect, useState } from 'react'
+import type { Language } from '../../shared/i18n'
+import { Home } from './screens/Home'
+import { Settings } from './screens/Settings'
 
 export function App() {
+  const [screen, setScreen] = useState<'home' | 'settings'>('home')
+  const [language, setLanguage] = useState<Language | null>(null)
+  const [version, setVersion] = useState('')
+
+  useEffect(() => {
+    void window.posCloud.getLanguage().then(setLanguage)
+    void window.posCloud.getAppInfo().then((info) => setVersion(info.version))
+  }, [])
+
+  // Screen readers and uppercase rules (i and İ) follow this attribute.
+  useEffect(() => {
+    if (language) document.documentElement.lang = language
+  }, [language])
+
+  if (!language) return null
+
   return (
     <main className="flex min-h-screen flex-col gap-4 p-4">
-      <h1 className="text-2xl">POS Cloud</h1>
-      <Card>
-        <StatusPill tone="danger" label="Not connected" />
-      </Card>
+      {screen === 'home' ? (
+        <Home language={language} onOpenSettings={() => setScreen('settings')} />
+      ) : (
+        <Settings
+          language={language}
+          version={version}
+          onLanguageChange={(next) => void window.posCloud.setLanguage(next).then(setLanguage)}
+          onBack={() => setScreen('home')}
+        />
+      )}
     </main>
   )
 }
