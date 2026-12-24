@@ -1,2 +1,17 @@
-// The only bridge between the renderer and the main process.
-export {}
+// The only bridge between the renderer and the main process. It exposes named functions, never
+// `ipcRenderer` itself. Arguments are validated in the main process.
+import { contextBridge, ipcRenderer } from 'electron'
+import type { IpcChannel, IpcContract, PosCloudApi } from '../shared/ipc'
+
+function invoke<C extends IpcChannel>(
+  channel: C,
+  ...args: IpcContract[C]['args']
+): Promise<IpcContract[C]['result']> {
+  return ipcRenderer.invoke(channel, ...args)
+}
+
+const api: PosCloudApi = {
+  getAppInfo: () => invoke('app:getInfo'),
+}
+
+contextBridge.exposeInMainWorld('posCloud', api)

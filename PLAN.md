@@ -26,7 +26,7 @@ Screens (the whole app):
 - [x] 0.1 Scaffold with electron-vite: React and TypeScript strict in main, preload and renderer;
   `src/shared` for the IPC contract. Scripts: `dev`, `typecheck`, `lint`, `format`, `format:check`,
   `test`, `build`, `dist`.
-- [ ] 0.2 Security defaults from `AGENTS.md`: context isolation, sandbox, CSP, single instance, external
+- [x] 0.2 Security defaults from `AGENTS.md`: context isolation, sandbox, CSP, single instance, external
   links only over `https:`. A typed preload API with argument validation and its unit tests.
 - [ ] 0.3 Design system: Tailwind CSS 4 with the POS web colors, radius and fonts (bundled, no network
   fonts), light and dark themes from the system, a few base components (button, card, switch, select,

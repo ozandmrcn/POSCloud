@@ -1,0 +1,63 @@
+import type { IpcMain, IpcMainInvokeEvent } from 'electron'
+import { describe, expect, it } from 'vitest'
+import { registerIpc } from './ipc'
+import { IpcValidationError, noArgs, singleArg } from './ipc-validation'
+
+const appUrl = 'file:///C:/app/out/renderer/index.html'
+const isText = (value: unknown): value is string => typeof value === 'string'
+
+describe('argument parsers', () => {
+  it('noArgs refuses extra arguments', () => {
+    expect(noArgs([])).toEqual([])
+    expect(() => noArgs(['extra'])).toThrow(IpcValidationError)
+  })
+
+  it('singleArg accepts exactly one valid value', () => {
+    const parse = singleArg(isText)
+    expect(parse(['a'])).toEqual(['a'])
+    expect(() => parse([])).toThrow(IpcValidationError)
+    expect(() => parse([1])).toThrow(IpcValidationError)
+    expect(() => parse(['a', 'b'])).toThrow(IpcValidationError)
+  })
+})
+
+describe('registerIpc', () => {
+  type Listener = (event: IpcMainInvokeEvent, ...args: unknown[]) => unknown
+
+  function register(): Listener {
+    let listener: Listener | undefined
+    const ipcMain: Pick<IpcMain, 'handle'> = {
+      handle: (_channel, registered) => {
+        listener = registered
+      },
+    }
+    registerIpc(
+      ipcMain,
+      { 'app:getInfo': { parse: noArgs, run: () => ({ version: '1.2.3' }) } },
+      appUrl,
+    )
+    if (!listener) throw new Error('No handler registered')
+    return listener
+  }
+
+  function eventFrom(url: string, parent: object | null = null): IpcMainInvokeEvent {
+    return { senderFrame: { url, parent } } as unknown as IpcMainInvokeEvent
+  }
+
+  it('answers the app page', () => {
+    expect(register()(eventFrom(appUrl))).toEqual({ version: '1.2.3' })
+  })
+
+  it('refuses another page, a child frame and a missing frame', () => {
+    const listener = register()
+    expect(() => listener(eventFrom('https://example.com/'))).toThrow('Untrusted')
+    expect(() => listener(eventFrom(appUrl, {}))).toThrow('Untrusted')
+    expect(() => listener({ senderFrame: null } as unknown as IpcMainInvokeEvent)).toThrow(
+      'Untrusted',
+    )
+  })
+
+  it('refuses bad arguments', () => {
+    expect(() => register()(eventFrom(appUrl), 'extra')).toThrow(IpcValidationError)
+  })
+})

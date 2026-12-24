@@ -1,0 +1,24 @@
+// The renderer is not trusted: every argument it sends is checked here before it is used.
+
+export class IpcValidationError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'IpcValidationError'
+  }
+}
+
+export type ArgsParser<Args extends unknown[]> = (args: unknown[]) => Args
+
+export const noArgs: ArgsParser<[]> = (args) => {
+  if (args.length !== 0) throw new IpcValidationError('Expected no arguments')
+  return []
+}
+
+export function singleArg<T>(isValid: (value: unknown) => value is T): ArgsParser<[T]> {
+  return (args) => {
+    const [value] = args
+    // The message never echoes the value: it could be a password later on.
+    if (args.length !== 1 || !isValid(value)) throw new IpcValidationError('Invalid argument')
+    return [value]
+  }
+}

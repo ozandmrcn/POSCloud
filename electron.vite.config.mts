@@ -1,10 +1,28 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'electron-vite'
+import type { Plugin } from 'vite'
+import { contentSecurityPolicy } from './src/main/csp'
 
-export default defineConfig({
+function cspMeta(mode: 'development' | 'production'): Plugin {
+  return {
+    name: 'pos-cloud-csp',
+    transformIndexHtml: () => [
+      {
+        tag: 'meta',
+        attrs: {
+          'http-equiv': 'Content-Security-Policy',
+          content: contentSecurityPolicy(mode),
+        },
+        injectTo: 'head-prepend',
+      },
+    ],
+  }
+}
+
+export default defineConfig(({ command }) => ({
   main: {},
   preload: {},
   renderer: {
-    plugins: [react()],
+    plugins: [react(), cspMeta(command === 'serve' ? 'development' : 'production')],
   },
-})
+}))

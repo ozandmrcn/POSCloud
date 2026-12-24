@@ -1,24 +1,48 @@
-import { join } from 'node:path'
-import { app, BrowserWindow } from 'electron'
+import { app, BrowserWindow, ipcMain } from 'electron'
+import { denyPermissions, hardenApp } from './harden'
+import { registerIpc } from './ipc'
+import { noArgs } from './ipc-validation'
+import { appUrl, createMainWindow } from './window'
 
-function createWindow(): void {
-  const window = new BrowserWindow({
-    title: 'POS Cloud',
-    webPreferences: {
-      preload: join(__dirname, '../preload/index.js'),
-    },
-  })
+let mainWindow: BrowserWindow | null = null
 
-  const devServerUrl = process.env['ELECTRON_RENDERER_URL']
-  if (!app.isPackaged && devServerUrl) {
-    void window.loadURL(devServerUrl)
-  } else {
-    void window.loadFile(join(__dirname, '../renderer/index.html'))
+function showMainWindow(): void {
+  if (!mainWindow) {
+    mainWindow = createMainWindow()
+    mainWindow.on('closed', () => {
+      mainWindow = null
+    })
+    return
   }
+  if (mainWindow.isMinimized()) mainWindow.restore()
+  mainWindow.show()
+  mainWindow.focus()
 }
 
-void app.whenReady().then(createWindow)
+function start(): void {
+  app.enableSandbox()
+  hardenApp()
+  app.on('second-instance', () => {
+    if (app.isReady()) showMainWindow()
+  })
+  app.on('window-all-closed', () => {
+    app.quit()
+  })
 
-app.on('window-all-closed', () => {
+  void app.whenReady().then(() => {
+    denyPermissions()
+    registerIpc(
+      ipcMain,
+      { 'app:getInfo': { parse: noArgs, run: () => ({ version: app.getVersion() }) } },
+      appUrl(),
+    )
+    showMainWindow()
+  })
+}
+
+// One instance only: a second launch focuses the first window and exits.
+if (app.requestSingleInstanceLock()) {
+  start()
+} else {
   app.quit()
-})
+}
