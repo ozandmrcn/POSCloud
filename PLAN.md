@@ -129,8 +129,11 @@ Screens (the whole app):
   accept individuals outside the USA and Canada. No option removes the warning on day one: it fades as
   downloads build reputation.
 - [ ] 7.5 Release workflow (`.github/workflows/release.yml`): on a `v*` tag on `main`, build the
-  installer on `windows-latest` with `POS_API_URL` from a repository variable and publish it to GitHub
-  Releases. The web Printers app links to the latest release.
+  installer on `windows-latest` with `POS_API_URL` from a repository secret (so it is not printed in the
+  public build logs) and publish it to GitHub Releases. The web Printers app links to the latest release.
+- [ ] 7.6 (human) A public HTTPS address of our own for the API (for example a domain behind the current
+  tunnel) before the first public release, so installers do not carry a personal machine name. The
+  backend's `CORS_ORIGINS` needs no change for this app.
 
 ## Phase 8: Release
 

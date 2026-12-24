@@ -110,6 +110,12 @@ Keep it small: the installed app should stay well under 150 MB of RAM when idle 
 - `POS_API_URL` is set at build time (GitHub Actions variable for releases, `.env` for development,
   `.env.example` documents it with a placeholder). It is never committed with a real value.
 - The user never types a server address.
+- `POS_API_URL` must be `https:` (the device secret travels over it). Only `http://localhost` and
+  `http://127.0.0.1` are accepted, and only in development builds; any other `http:` value stops the build.
+- CORS does not apply: the main process sends no browser `Origin`, so the backend's web origin list never
+  needs an entry for this app. This is one more reason the renderer never calls the API itself.
+- The release address should be our own domain, not a personal machine or VPN name, because every
+  installer contains it and anyone can read it.
 
 ## How it connects (contract summary, check the backend Swagger)
 
