@@ -1,9 +1,11 @@
 import { isLanguage, resolveLanguage } from '../shared/i18n'
+import type { ConnectionStatusService } from './connection-status'
 import { loginWithPassword, pairPrintDevice, revokeSelfPrintDevice } from './api-client'
 import type { IpcHandlers } from './ipc'
 import { isLoginInput, noArgs, singleArg } from './ipc-validation'
 import type { MemorySessionStore } from './session-store'
 import { readSettings, writeSettings } from './settings-store'
+import type { TrayController } from './tray'
 import { DeviceStore } from './device-store'
 import type { DeviceTokenManager } from './device-token'
 import os from 'node:os'
@@ -22,6 +24,8 @@ export interface HandlerContext {
   deviceStore: DeviceStore
   deviceTokenManager: DeviceTokenManager
   realtime?: RealtimeControl
+  status: ConnectionStatusService
+  tray?: TrayController
 }
 
 export function createHandlers({
@@ -33,6 +37,8 @@ export function createHandlers({
   deviceStore,
   deviceTokenManager,
   realtime,
+  status,
+  tray,
 }: HandlerContext): IpcHandlers {
   return {
     'app:getInfo': { parse: noArgs, run: () => ({ version }) },
@@ -44,6 +50,7 @@ export function createHandlers({
       parse: singleArg(isLanguage),
       run: (language) => {
         writeSettings(settingsFile, { ...readSettings(settingsFile), language })
+        tray?.refresh()
         return language
       },
     },
@@ -88,6 +95,10 @@ export function createHandlers({
         revoked: deviceTokenManager.wasRevoked(),
       }),
     },
+    'status:get': {
+      parse: noArgs,
+      run: () => status.get(),
+    },
     'device:changeBusiness': {
       parse: noArgs,
       run: async () => {
@@ -119,6 +130,8 @@ export function createHandlers({
         deviceStore.clear()
         sessionStore.clear()
         deviceTokenManager.reset()
+        status.setRealtimeStatus('no_device')
+        tray?.refresh()
         return { ok: true }
       },
     },

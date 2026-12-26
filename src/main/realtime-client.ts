@@ -1,5 +1,7 @@
-﻿import { io } from 'socket.io-client'
-import type { DeviceToken, DeviceTokenManager } from './device-token'
+import { io } from 'socket.io-client'
+import type { DeviceToken, DeviceTokenManager, DeviceTokenErrorCode } from './device-token'
+import type { RealtimeStatus } from '../shared/connection-status'
+export type { RealtimeStatus } from '../shared/connection-status'
 import { listDevicePrintJobs, type PrintJob } from './print-jobs-api'
 
 export const REALTIME_NAMESPACE = '/ws'
@@ -7,8 +9,6 @@ export const PRINT_JOB_EVENT = 'print.job'
 export const PULL_INTERVAL_MS = 60_000
 export const MAX_RECONNECT_DELAY_MS = 30_000
 export const BASE_RECONNECT_DELAY_MS = 1_000
-
-export type RealtimeStatus = 'connecting' | 'connected' | 'no_device' | 'revoked' | 'error'
 
 export interface RealtimeClientOptions {
   baseUrl: string
@@ -143,9 +143,24 @@ export class RealtimeClient {
       this.scheduleReconnect()
       return
     }
-    // Network or transient error: retry with backoff.
-    this.emitStatus('error')
+    // Distinguish a network outage from a server that is up but not answering.
+    this.emitStatus(this.statusForTokenError(result.error))
     this.scheduleReconnect()
+  }
+
+  private statusForTokenError(error: DeviceTokenErrorCode): RealtimeStatus {
+    switch (error) {
+      case 'device_revoked':
+        return 'revoked'
+      case 'no_device':
+        return 'no_device'
+      case 'no_internet':
+        return 'no_internet'
+      case 'invalid_credentials':
+      case 'rate_limited':
+      case 'unknown':
+        return 'server_unreachable'
+    }
   }
 
   private openSocket(token: DeviceToken): void {

@@ -1,6 +1,8 @@
 import { CircleAlert, CircleCheck, LoaderCircle } from 'lucide-react'
 
-export type StatusTone = 'success' | 'warning' | 'danger'
+import type { StatusTone } from '../../../shared/connection-status'
+
+export type { StatusTone } from '../../../shared/connection-status'
 
 const tones = {
   success: { Icon: CircleCheck, className: 'bg-success-soft text-success' },

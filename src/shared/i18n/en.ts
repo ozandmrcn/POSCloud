@@ -1,6 +1,12 @@
 export const en = {
   appName: 'POS Cloud',
   statusNotConnected: 'Not connected',
+  statusConnected: 'Connected',
+  statusConnecting: 'Connecting',
+  statusNoInternet: 'No internet',
+  statusServerUnreachable: 'Server unreachable',
+  statusPrinterNotFound: 'Printer not found',
+  trayQuit: 'Quit',
   settings: 'Settings',
   back: 'Back',
   language: 'Language',

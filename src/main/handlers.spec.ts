@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { ConnectionStatusService } from './connection-status'
 import { createHandlers } from './handlers'
 import type { MemorySessionStore } from './session-store'
 
@@ -46,6 +47,7 @@ function makeHandlers(
   deviceStore: ReturnType<typeof makeStore>,
   sessionStore: MemorySessionStore,
   tokenManager: ReturnType<typeof makeTokenManager>,
+  status: ConnectionStatusService = new ConnectionStatusService(),
 ) {
   return createHandlers({
     version: '1.0.0',
@@ -55,6 +57,7 @@ function makeHandlers(
     sessionStore,
     deviceStore: deviceStore as never,
     deviceTokenManager: tokenManager as never,
+    status,
   })
 }
 
@@ -157,5 +160,24 @@ describe('device:changeBusiness handler', () => {
     expect(result).toEqual({ ok: true })
     expect(deviceStore.clear).toHaveBeenCalledTimes(1)
     expect(tokenManager.reset).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('status:get handler', () => {
+  it('returns the shared connection status', () => {
+    stubApi()
+    const status = new ConnectionStatusService()
+    const handlers = makeHandlers(
+      makeStore(null),
+      makeSession(),
+      makeTokenManager(validToken),
+      status,
+    )
+
+    expect(handlers['status:get'].run()).toBe('connecting')
+    status.setRealtimeStatus('connected')
+    expect(handlers['status:get'].run()).toBe('connected')
+    status.setPrinters(true, false)
+    expect(handlers['status:get'].run()).toBe('printer_not_found')
   })
 })

@@ -1,4 +1,9 @@
 import { Settings as SettingsIcon } from 'lucide-react'
+import {
+  STATUS_TONES,
+  statusMessageKey,
+  type ConnectionStatus,
+} from '../../../shared/connection-status'
 import { translate, type Language } from '../../../shared/i18n'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
@@ -6,10 +11,11 @@ import { StatusPill } from '../components/StatusPill'
 
 interface HomeProps {
   language: Language
+  status: ConnectionStatus
   onOpenSettings: () => void
 }
 
-export function Home({ language, onOpenSettings }: HomeProps) {
+export function Home({ language, status, onOpenSettings }: HomeProps) {
   return (
     <>
       <header className="flex items-center justify-between">
@@ -20,7 +26,10 @@ export function Home({ language, onOpenSettings }: HomeProps) {
         </Button>
       </header>
       <Card>
-        <StatusPill tone="danger" label={translate(language, 'statusNotConnected')} />
+        <StatusPill
+          tone={STATUS_TONES[status]}
+          label={translate(language, statusMessageKey(status))}
+        />
       </Card>
     </>
   )

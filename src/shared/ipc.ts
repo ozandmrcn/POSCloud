@@ -1,4 +1,5 @@
 // Contract between the main process and the renderer. Channels and payload types live here.
+import type { ConnectionStatus } from './connection-status'
 import type { Language } from './i18n'
 
 export interface AppInfo {
@@ -38,6 +39,7 @@ export interface IpcContract {
   'auth:login': { args: [LoginInput]; result: LoginResult }
   'auth:pair': { args: []; result: PairDeviceResult }
   'device:getStatus': { args: []; result: DeviceStatus }
+  'status:get': { args: []; result: ConnectionStatus }
   'device:changeBusiness': { args: []; result: ChangeBusinessResult }
 }
 
@@ -49,6 +51,7 @@ export type IpcChannel = keyof IpcContract
 /** Main-to-renderer events, delivered only through the preload bridge. */
 export interface IpcEventContract {
   'device:revoked': []
+  'status:changed': [ConnectionStatus]
 }
 
 export type IpcEventChannel = keyof IpcEventContract
@@ -61,6 +64,8 @@ export interface PosCloudApi {
   login: (input: LoginInput) => Promise<LoginResult>
   pair: () => Promise<PairDeviceResult>
   getDeviceStatus: () => Promise<DeviceStatus>
+  getConnectionStatus: () => Promise<ConnectionStatus>
+  onConnectionStatusChanged: (listener: (status: ConnectionStatus) => void) => () => void
   changeBusiness: () => Promise<ChangeBusinessResult>
   onDeviceRevoked: (listener: () => void) => () => void
 }

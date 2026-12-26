@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { ConnectionStatus } from '../../shared/connection-status'
 import type { Language } from '../../shared/i18n'
 import type { BusinessSummary } from '../../shared/ipc'
 import { BusinessPicker } from './screens/BusinessPicker'
@@ -12,6 +13,7 @@ export function App() {
   const [version, setVersion] = useState('')
   const [businesses, setBusinesses] = useState<BusinessSummary[]>([])
   const [revoked, setRevoked] = useState(false)
+  const [status, setStatus] = useState<ConnectionStatus>('connecting')
 
   useEffect(() => {
     const unsubscribe = window.posCloud.onDeviceRevoked(() => {
@@ -26,6 +28,20 @@ export function App() {
     void window.posCloud.getLanguage().then(setLanguage)
     void window.posCloud.getAppInfo().then((info) => setVersion(info.version))
     return unsubscribe
+  }, [])
+
+  useEffect(() => {
+    let alive = true
+    void window.posCloud.getConnectionStatus().then((next) => {
+      if (alive) setStatus(next)
+    })
+    const unsubscribe = window.posCloud.onConnectionStatusChanged((next) => {
+      if (alive) setStatus(next)
+    })
+    return () => {
+      alive = false
+      unsubscribe()
+    }
   }, [])
 
   // Screen readers and uppercase rules (i and İ) follow this attribute.
@@ -54,7 +70,7 @@ export function App() {
           onPick={() => setScreen('home')}
         />
       ) : screen === 'home' ? (
-        <Home language={language} onOpenSettings={() => setScreen('settings')} />
+        <Home language={language} status={status} onOpenSettings={() => setScreen('settings')} />
       ) : (
         <Settings
           language={language}

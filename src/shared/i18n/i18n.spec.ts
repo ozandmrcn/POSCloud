@@ -18,6 +18,24 @@ describe('message files', () => {
 
   it('keep Turkish characters', () => {
     expect(translate('tr', 'statusNotConnected')).toBe('Bağlı değil')
+    expect(translate('tr', 'statusPrinterNotFound')).toBe('Yazıcı bulunamadı')
+  })
+
+  it('translate every connection status in both languages', () => {
+    const keys = [
+      'statusConnected',
+      'statusConnecting',
+      'statusNoInternet',
+      'statusServerUnreachable',
+      'statusPrinterNotFound',
+    ] as const
+    for (const key of keys) {
+      expect(translate('en', key).length).toBeGreaterThan(0)
+      expect(translate('tr', key).length).toBeGreaterThan(0)
+    }
+    expect(translate('en', 'statusConnected')).toBe('Connected')
+    expect(translate('en', 'statusNoInternet')).toBe('No internet')
+    expect(translate('en', 'statusServerUnreachable')).toBe('Server unreachable')
   })
 
   it('use the required wording when a device is removed', () => {

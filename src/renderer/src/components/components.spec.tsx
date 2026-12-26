@@ -1,8 +1,24 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { Home } from '../screens/Home'
 import { SignIn } from '../screens/SignIn'
 import { StatusPill } from './StatusPill'
 import { Switch } from './Switch'
+
+describe('Home', () => {
+  it.each([
+    ['connected', 'Connected'],
+    ['connecting', 'Connecting'],
+    ['no_internet', 'No internet'],
+    ['server_unreachable', 'Server unreachable'],
+    ['printer_not_found', 'Printer not found'],
+  ] as const)('shows the %s status', (status, label) => {
+    const html = renderToStaticMarkup(
+      <Home language="en" status={status} onOpenSettings={() => {}} />,
+    )
+    expect(html).toContain(label)
+  })
+})
 
 describe('StatusPill', () => {
   it.each(['success', 'warning', 'danger'] as const)('shows words and an icon for %s', (tone) => {

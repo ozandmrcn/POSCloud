@@ -3,6 +3,12 @@ import type { en } from './en'
 export const tr: Record<keyof typeof en, string> = {
   appName: 'POS Cloud',
   statusNotConnected: 'Bağlı değil',
+  statusConnected: 'Bağlı',
+  statusConnecting: 'Bağlanıyor',
+  statusNoInternet: 'İnternet yok',
+  statusServerUnreachable: 'Sunucuya ulaşılamıyor',
+  statusPrinterNotFound: 'Yazıcı bulunamadı',
+  trayQuit: 'Çıkış',
   settings: 'Ayarlar',
   back: 'Geri',
   language: 'Dil',

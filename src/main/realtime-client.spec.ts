@@ -1,4 +1,4 @@
-﻿import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { computeReconnectDelay, RealtimeClient, type RealtimeSocket } from './realtime-client'
 import type { DeviceTokenManager } from './device-token'
 import type { PrintJob } from './print-jobs-api'
@@ -318,6 +318,54 @@ describe('RealtimeClient', () => {
     expect(statuses).toContain('revoked')
     expect(client.isRunning()).toBe(false)
     expect(socket.connect).not.toHaveBeenCalled()
+  })
+
+  it('reports no internet when the token exchange cannot reach the API', async () => {
+    const scheduler = createScheduler()
+    const socket = new FakeSocket()
+    const tokenManager = makeTokenManager({ ok: false, error: 'no_internet' })
+    const statuses: string[] = []
+
+    const client = new RealtimeClient({
+      baseUrl,
+      deviceTokenManager: tokenManager,
+      fetchFn: vi.fn<typeof fetch>(),
+      schedule: scheduler.schedule,
+      random: () => 1,
+      onStatusChange: (status) => statuses.push(status),
+      createSocket: () => socket,
+    })
+
+    client.start()
+    await flush()
+
+    expect(statuses).toContain('no_internet')
+    expect(socket.connect).not.toHaveBeenCalled()
+    client.stop()
+  })
+
+  it('reports server unreachable for an unknown token error', async () => {
+    const scheduler = createScheduler()
+    const socket = new FakeSocket()
+    const tokenManager = makeTokenManager({ ok: false, error: 'unknown' })
+    const statuses: string[] = []
+
+    const client = new RealtimeClient({
+      baseUrl,
+      deviceTokenManager: tokenManager,
+      fetchFn: vi.fn<typeof fetch>(),
+      schedule: scheduler.schedule,
+      random: () => 1,
+      onStatusChange: (status) => statuses.push(status),
+      createSocket: () => socket,
+    })
+
+    client.start()
+    await flush()
+
+    expect(statuses).toContain('server_unreachable')
+    expect(socket.connect).not.toHaveBeenCalled()
+    client.stop()
   })
 
   it('retries later when there is no device yet', async () => {
