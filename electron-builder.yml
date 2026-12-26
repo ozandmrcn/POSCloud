@@ -1,0 +1,28 @@
+appId: com.poscloud.desktop
+productName: POS Cloud
+directories:
+  output: release
+  buildResources: resources
+files:
+  - out/**
+  - package.json
+win:
+  target: nsis
+# Installs for the signed-in user only, without admin rights.
+nsis:
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  installerLanguages:
+    - tr_TR
+    - en_US
+  multiLanguageInstaller: true
+  include: resources/installer.nsh
+  artifactName: POS-Cloud-Setup-${version}.${ext}
+# Updates are read from this repository's GitHub Releases.
+publish:
+  provider: github
+  owner: ozandmrcn
+  repo: POSCloud
+  releaseType: release

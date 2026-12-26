@@ -1,0 +1,76 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/fraunces';
+
+/* Colors of the POS web app. The theme follows the system. */
+:root {
+  color-scheme: light dark;
+  --background: #faf7f2;
+  --surface: #ffffff;
+  --foreground: #1f1a17;
+  --muted: #6b5f55;
+  --primary: #c2410c;
+  --primary-foreground: #ffffff;
+  --beige: #f5e6d3;
+  --border: #e7ddcf;
+  --success: #166534;
+  --success-soft: #dcfce7;
+  --warning: #92400e;
+  --warning-soft: #fef3c7;
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #17130f;
+    --surface: #221c17;
+    --foreground: #f5efe8;
+    --muted: #b8aa9c;
+    --primary: #fb923c;
+    --primary-foreground: #1f1a17;
+    --beige: #33291f;
+    --border: #3d3229;
+    --success: #86efac;
+    --success-soft: #14321f;
+    --warning: #fcd34d;
+    --warning-soft: #3a2a0b;
+    --danger: #fca5a5;
+    --danger-soft: #3f1818;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-beige: var(--beige);
+  --color-border: var(--border);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-heading: 'Fraunces Variable', Georgia, serif;
+  --radius-card: 0.75rem;
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground font-sans text-base antialiased select-none;
+  }
+
+  h1,
+  h2 {
+    @apply font-heading font-semibold;
+  }
+
+  :focus-visible {
+    @apply outline-primary outline-2 outline-offset-2;
+  }
+}

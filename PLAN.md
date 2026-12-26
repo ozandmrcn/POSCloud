@@ -23,107 +23,127 @@ Screens (the whole app):
 
 ## Phase 0: Foundation
 
-- [ ] 0.1 Scaffold with electron-vite: React and TypeScript strict in main, preload and renderer;
+- [x] 0.1 Scaffold with electron-vite: React and TypeScript strict in main, preload and renderer;
   `src/shared` for the IPC contract. Scripts: `dev`, `typecheck`, `lint`, `format`, `format:check`,
   `test`, `build`, `dist`.
-- [ ] 0.2 Security defaults from `AGENTS.md`: context isolation, sandbox, CSP, single instance, external
+- [x] 0.2 Security defaults from `AGENTS.md`: context isolation, sandbox, CSP, single instance, external
   links only over `https:`. A typed preload API with argument validation and its unit tests.
-- [ ] 0.3 Design system: Tailwind CSS 4 with the POS web colors, radius and fonts (bundled, no network
+- [x] 0.3 Design system: Tailwind CSS 4 with the POS web colors, radius and fonts (bundled, no network
   fonts), light and dark themes from the system, a few base components (button, card, switch, select,
   status pill). Window about 420 x 640, not a full-screen app.
-- [ ] 0.4 Languages: Turkish and English, following the system language, switchable in Settings. All text
+- [x] 0.4 Languages: Turkish and English, following the system language, switchable in Settings. All text
   in two message files; a test checks both have the same keys. Turkish characters render correctly.
-- [ ] 0.5 Configuration: `POS_API_URL` from the build environment, `.env.example` with a placeholder,
+- [x] 0.5 Configuration: `POS_API_URL` from the build environment, `.env.example` with a placeholder,
   extend the existing `.gitignore` if the scaffold adds new output folders.
-- [ ] 0.6 CI (`.github/workflows/ci.yml`) on `windows-latest`: install, typecheck, lint, format check,
+- [x] 0.6 CI (`.github/workflows/ci.yml`) on `windows-latest`: install, typecheck, lint, format check,
   unit tests, build. No secrets needed.
-- [ ] 0.7 `README.md` for people who will use the app (what it does, download, first steps) and a short
+- [x] 0.7 `README.md` for people who will use the app (what it does, download, first steps) and a short
   section for developers. Nothing about our servers.
 
 ## Phase 1: Sign in and choose the business
 
-- [ ] 1.1 Sign-in screen: email and password, one button, generic error text ("Email or password is
+- [x] 1.1 Sign-in screen: email and password, one button, generic error text ("Email or password is
   wrong"), clear message for no internet and for too many attempts. The password goes only to the main
   process and is never stored.
-- [ ] 1.2 Business picker: list the user's businesses (name only). A business the user cannot manage
-  printers for is shown greyed out with "Only the owner can connect printers".
-- [ ] 1.3 Pairing (backend 21.2): pair the PC with the chosen business, name it after the Windows computer
+- [x] 1.2 Business picker: list the user's businesses (name only). Anyone the owner allowed to connect
+  printers (the owner always, staff with the printer permission) can pick a business. A business where the
+  user lacks that permission is shown greyed out with "Ask the business owner for printer permission".
+- [x] 1.3 Pairing (backend 21.2): pair the PC with the chosen business, name it after the Windows computer
   name (editable later), store the device id and secret with `safeStorage`, then discard the user tokens.
-- [ ] 1.4 Stay connected: exchange the device secret for a device token when needed and before it
+- [x] 1.4 Stay connected: exchange the device secret for a device token when needed and before it
   expires; on `DEVICE_REVOKED` show "This PC was removed from the business" and go back to sign in.
-- [ ] 1.5 Change business: confirm, revoke the device (backend 21.2), clear local data, back to sign in.
-- [ ] 1.6 Tests: IPC validation, token refresh timing, revoked device, secret never written in plain text.
+- [x] 1.5 Change business: confirm, revoke the device (backend 21.2), clear local data, back to sign in.
+- [x] 1.6 Tests: IPC validation, token refresh timing, revoked device, secret never written in plain text.
 
 ## Phase 2: Connection and printers
 
-- [ ] 2.1 Realtime socket with the device token (backend 21.3): reconnect with growing delay, refresh the
+- [x] 2.1 Realtime socket with the device token (backend 21.3): reconnect with growing delay, refresh the
   token on an auth error, read pending jobs after every connect.
-- [ ] 2.2 Status model: Connected / Connecting / No internet / Server unreachable / Printer not found.
+- [x] 2.2 Status model: Connected / Connecting / No internet / Server unreachable / Printer not found.
   One source of truth used by the Home card, the tray icon and its tooltip.
-- [ ] 2.3 Local printers: list them with Electron's printer API, report them to the server on start and
+  Implemented in `src/shared/connection-status.ts`, `src/main/connection-status.ts`,
+  `src/renderer/src/components/StatusPill.tsx`, `src/renderer/src/screens/Home.tsx`,
+  `src/main/tray.ts`. Tests in `src/shared/connection-status.spec.ts` and
+  `src/main/connection-status.spec.ts`.
+- [x] 2.3 Local printers: list them with Electron's printer API, report them to the server on start and
   when they change (backend 21.2), and notice a printer that disappears.
-- [ ] 2.4 Tray: icon with the status color, menu with "Open", "Print test page", "Quit". Closing the
+- [x] 2.4 Tray: icon with the status color, menu with "Open", "Print test page", "Quit". Closing the
   window keeps the app running in the tray.
-- [ ] 2.5 Tests: status transitions, reconnect delays, printer list changes.
+- [x] 2.5 Tests: status transitions, reconnect delays, printer list changes.
 
 ## Phase 3: Stations
 
-- [ ] 3.1 Home lists the business's stations (backend 21.1) and shows which ones this PC prints, each with
+Owner decision (2026-12-26, left to the agent): the app only reads the stations and maps them to its
+printers. Adding and renaming stations (3.3) and choosing products (3.4) stay in the web Printers section,
+so a printer PC gets no more rights than it needs. Needs a server that lets a paired PC read
+`GET /v1/printers/status`.
+
+- [x] 3.1 Home lists the business's stations (backend 21.1) and shows which ones this PC prints, each with
   its printer and status.
-- [ ] 3.2 Station screen: "This PC prints this station" switch, printer select, paper width (58 / 80 mm),
+- [x] 3.2 Station screen: "This PC prints this station" switch, printer select, paper width (58 / 80 mm),
   copies (backend 21.4). If another PC prints this station, say so and ask before moving it here.
 - [ ] 3.3 Add, rename and remove stations from the app (backend 21.1). A station named "Kasa" can be marked
   as the receipt station.
 - [ ] 3.4 "Which products print here": categories with a checkbox each, a category can be opened to pick
   single products (backend 21.1, `PUT /v1/stations/{id}/products`). Search box for long menus.
-- [ ] 3.5 Test print per station (backend 21.6).
-- [ ] 3.6 Tests: station list rendering, moving a station from another PC, product picker selection.
+- [x] 3.5 Test print per station (backend 21.6).
+- [x] 3.6 Tests: station list rendering, moving a station from another PC, product picker selection.
 
 ## Phase 4: Printing and the queue
 
-- [ ] 4.1 Job intake (backend 21.5): jobs from the socket and from the pull are merged by id; a job already
+- [x] 4.1 Job intake (backend 21.5): jobs from the socket and from the pull are merged by id; a job already
   queued or printed is ignored.
-- [ ] 4.2 One queue per printer: jobs print one after another, oldest first. Many jobs at once (a busy
+- [x] 4.2 One queue per printer: jobs print one after another, oldest first. Many jobs at once (a busy
   Friday night) never block the UI and never get lost when the app restarts: the queue is saved on disk.
-- [ ] 4.3 Templates: kitchen ticket (large item names, quantity, notes, table, waiter, time, "LATE" line
+- [x] 4.3 Templates: kitchen ticket (large item names, quantity, notes, table, waiter, time, "LATE" line
   for late jobs), bill summary and payment slip (lines, discounts, VAT breakdown, totals, footer, the
   no-fiscal-value wording exactly as sent), test page. 58 and 80 mm layouts. Rendered as HTML in a hidden
   window and printed silently to the chosen printer.
-- [ ] 4.4 Results: report `PRINTED` or `FAILED` with a short code (`PRINTER_NOT_FOUND`, `PRINTER_ERROR`,
+  Note: the job payload has no VAT fields yet, so no VAT breakdown is printed.
+- [x] 4.4 Results: report `PRINTED` or `FAILED` with a short code (`PRINTER_NOT_FOUND`, `PRINTER_ERROR`,
   `RENDER_ERROR`); retry a failed print twice with a short delay first. Keep the ids of the last 500
   printed jobs on disk so a lost result never prints twice.
-- [ ] 4.5 A small "Recent prints" list on Home (last 10, time, station, status, no contents).
-- [ ] 4.6 Tests: ordering, dedupe after restart, retry policy, 50 jobs at once, both paper widths,
+- [x] 4.5 A small "Recent prints" list on Home (last 10, time, station, status, no contents).
+- [x] 4.6 Tests: ordering, dedupe after restart, retry policy, 50 jobs at once, both paper widths,
   Turkish characters in templates.
 
 ## Phase 5: Settings and auto-send
 
-- [ ] 5.1 "Send orders to the kitchen automatically" switch (backend 21.7), off by default, with one line
+- [x] 5.1 "Send orders to the kitchen automatically" switch (backend 21.7), off by default, with one line
   that explains it: "New orders print in the kitchen without pressing Send".
-- [ ] 5.2 "Start with Windows" (on by default after installing): starts hidden in the tray.
-- [ ] 5.3 Language, PC name, version, "Check for updates", "Change business".
-- [ ] 5.4 Tests: settings persistence, auto-start toggle calls, auto-send switch error handling.
+- [x] 5.2 "Start with Windows" (on by default after installing): starts hidden in the tray.
+- [x] 5.3 Language, PC name, version, "Check for updates", "Change business".
+- [x] 5.4 Tests: settings persistence, auto-start toggle calls, auto-send switch error handling.
 
 ## Phase 6: First-run tutorial
 
-- [ ] 6.1 Three or four steps with a picture each: "Sign in with the owner account", "Pick your business",
+- [x] 6.1 Three or four steps with a picture each: "Sign in with the owner account", "Pick your business",
   "Choose what this PC prints", "That is it: keep the app running, it waits in the tray". "Skip" on every
   step, "Show the tutorial again" in Settings.
-- [ ] 6.2 Tests: shown once, skip, reopen from Settings.
+- [x] 6.2 Tests: shown once, skip, reopen from Settings.
 
 ## Phase 7: Installer, auto-start and updates
 
-- [ ] 7.1 electron-builder NSIS installer: per-user install without admin rights, Start menu and desktop
+- [x] 7.1 electron-builder NSIS installer: per-user install without admin rights, Start menu and desktop
   shortcut, Turkish and English installer text, app icon, uninstaller that removes the auto-start entry.
-- [ ] 7.2 Auto-start registered on first run (`app.setLoginItemSettings`), launched hidden.
-- [ ] 7.3 Updates with electron-updater from this repo's GitHub Releases: check on start and every 6
+- [x] 7.2 Auto-start registered on first run (`app.setLoginItemSettings`), launched hidden.
+- [x] 7.3 Updates with electron-updater from this repo's GitHub Releases: check on start and every 6
   hours, download in the background, install on the next quit or after "Restart to update".
-- [ ] 7.4 (human) Code signing certificate. Without it Windows SmartScreen warns on first install; the
+- [ ] 7.4 (human, postponed) Code signing certificate. Owner decision (2026-12-24): release unsigned for now.
+  Without it Windows SmartScreen warns on first install; the
   README explains "More info, Run anyway" until the owner buys one. Signing secrets live only in GitHub
-  Secrets.
-- [ ] 7.5 Release workflow (`.github/workflows/release.yml`): on a `v*` tag on `main`, build the
-  installer on `windows-latest` with `POS_API_URL` from a repository variable and publish it to GitHub
-  Releases. The web Printers app links to the latest release.
+  Secrets. Options checked on 2026-12-24: a Certum "Open Source Code Signing" certificate (cheapest, needs
+  an open-source license on this repo and shows the owner's personal name), a regular OV certificate
+  (paid yearly, a hardware key or cloud signing is mandatory), or a free signing program for open-source
+  projects (SignPath Foundation, if the project qualifies). Microsoft's own signing service does not
+  accept individuals outside the USA and Canada. No option removes the warning on day one: it fades as
+  downloads build reputation.
+- [x] 7.5 Release workflow (`.github/workflows/release.yml`): on a `v*` tag on `main`, build the
+  installer on `windows-latest` with `POS_API_URL` from a repository secret (so it is not printed in the
+  public build logs) and publish it to GitHub Releases. The web Printers app links to the latest release.
+- [ ] 7.6 (human) A public HTTPS address of our own for the API (for example a domain behind the current
+  tunnel) before the first public release, so installers do not carry a personal machine name. The
+  backend's `CORS_ORIGINS` needs no change for this app.
 
 ## Phase 8: Release
 

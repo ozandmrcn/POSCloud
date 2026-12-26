@@ -1,0 +1,57 @@
+// The only bridge between the renderer and the main process. It exposes named functions, never
+// `ipcRenderer` itself. Arguments are validated in the main process.
+import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
+import type { ConnectionStatus } from '../shared/connection-status'
+import type { IpcChannel, IpcContract, IpcEventChannel, PosCloudApi } from '../shared/ipc'
+
+function invoke<C extends IpcChannel>(
+  channel: C,
+  ...args: IpcContract[C]['args']
+): Promise<IpcContract[C]['result']> {
+  return ipcRenderer.invoke(channel, ...args)
+}
+
+const api: PosCloudApi = {
+  getAppInfo: () => invoke('app:getInfo'),
+  getLanguage: () => invoke('settings:getLanguage'),
+  setLanguage: (language) => invoke('settings:setLanguage', language),
+  login: (input) => invoke('auth:login', input),
+  pair: (businessId) => invoke('auth:pair', businessId),
+  getDeviceStatus: () => invoke('device:getStatus'),
+  getConnectionStatus: () => invoke('status:get'),
+  onConnectionStatusChanged: (listener: (status: ConnectionStatus) => void) => {
+    const channel: IpcEventChannel = 'status:changed'
+    const callback = (_event: IpcRendererEvent, status: ConnectionStatus) => listener(status)
+    ipcRenderer.on(channel, callback)
+    return () => ipcRenderer.removeListener(channel, callback)
+  },
+  changeBusiness: () => invoke('device:changeBusiness'),
+  getDeviceInfo: () => invoke('device:getInfo'),
+  getAutoSend: () => invoke('settings:getAutoSend'),
+  setAutoSend: (enabled) => invoke('settings:setAutoSend', enabled),
+  getStartWithWindows: () => invoke('settings:getStartWithWindows'),
+  setStartWithWindows: (enabled) => invoke('settings:setStartWithWindows', enabled),
+  isTutorialSeen: () => invoke('tutorial:isSeen'),
+  markTutorialSeen: () => invoke('tutorial:markSeen'),
+  checkForUpdates: () => invoke('update:check'),
+  restartToUpdate: () => invoke('update:restart'),
+  getStations: () => invoke('stations:get'),
+  setStationRoute: (stationId, route) => invoke('stations:setRoute', stationId, route),
+  getPrinters: () => invoke('printers:get'),
+  testPrint: (printerName, paperWidth) => invoke('printers:test', printerName, paperWidth),
+  getRecentPrints: () => invoke('prints:getRecent'),
+  onRecentPrintsChanged: (listener) => {
+    const channel: IpcEventChannel = 'prints:changed'
+    const callback = () => listener()
+    ipcRenderer.on(channel, callback)
+    return () => ipcRenderer.removeListener(channel, callback)
+  },
+  onDeviceRevoked: (listener) => {
+    const channel: IpcEventChannel = 'device:revoked'
+    const callback = () => listener()
+    ipcRenderer.on(channel, callback)
+    return () => ipcRenderer.removeListener(channel, callback)
+  },
+}
+
+contextBridge.exposeInMainWorld('posCloud', api)
