@@ -5,6 +5,7 @@ import { createHandlers } from './handlers'
 import { denyPermissions, hardenApp } from './harden'
 import { registerIpc } from './ipc'
 import { MemorySessionStore } from './session-store'
+import { DeviceStore } from './device-store'
 import { appUrl, createMainWindow } from './window'
 
 let mainWindow: BrowserWindow | null = null
@@ -40,6 +41,7 @@ function start(): void {
       settingsFile: join(app.getPath('userData'), 'settings.json'),
       apiUrl: apiUrl(),
       sessionStore: new MemorySessionStore(),
+      deviceStore: new DeviceStore(join(app.getPath('userData'), 'device.json')),
     })
     registerIpc(ipcMain, handlers, appUrl())
     showMainWindow()

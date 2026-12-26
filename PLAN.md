@@ -48,7 +48,7 @@ Screens (the whole app):
 - [x] 1.2 Business picker: list the user's businesses (name only). Anyone the owner allowed to connect
   printers (the owner always, staff with the printer permission) can pick a business. A business where the
   user lacks that permission is shown greyed out with "Ask the business owner for printer permission".
-- [ ] 1.3 Pairing (backend 21.2): pair the PC with the chosen business, name it after the Windows computer
+- [x] 1.3 Pairing (backend 21.2): pair the PC with the chosen business, name it after the Windows computer
   name (editable later), store the device id and secret with `safeStorage`, then discard the user tokens.
 - [ ] 1.4 Stay connected: exchange the device secret for a device token when needed and before it
   expires; on `DEVICE_REVOKED` show "This PC was removed from the business" and go back to sign in.

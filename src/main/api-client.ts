@@ -80,3 +80,53 @@ export async function loginWithPassword(
     businesses: record.businesses,
   }
 }
+export type PairDeviceResult =
+  | { ok: true; deviceId: string; deviceSecret: string }
+  | { ok: false; error: 'no_internet' | 'unauthorized' | 'conflict' | 'unknown' }
+
+export async function pairPrintDevice(
+  deps: ApiClientDeps,
+  accessToken: string,
+  name: string,
+  platform: string,
+  appVersion: string,
+): Promise<PairDeviceResult> {
+  const fetchFn = deps.fetchFn ?? fetch
+  const url = `${normalizeBaseUrl(deps.baseUrl)}/v1/print-devices`
+  let response: Response
+  try {
+    response = await fetchFn(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({ name, platform, appVersion }),
+    })
+  } catch {
+    return { ok: false, error: 'no_internet' }
+  }
+  if (response.status === 401 || response.status === 403) {
+    return { ok: false, error: 'unauthorized' }
+  }
+  if (response.status === 409) {
+    return { ok: false, error: 'conflict' }
+  }
+  if (!response.ok) {
+    return { ok: false, error: 'unknown' }
+  }
+  let data: unknown
+  try {
+    data = await response.json()
+  } catch {
+    return { ok: false, error: 'unknown' }
+  }
+  if (typeof data !== 'object' || data === null) {
+    return { ok: false, error: 'unknown' }
+  }
+  const record = data as Record<string, unknown>
+  if (typeof record.deviceId !== 'string' || typeof record.deviceSecret !== 'string') {
+    return { ok: false, error: 'unknown' }
+  }
+  return { ok: true, deviceId: record.deviceId, deviceSecret: record.deviceSecret }
+}

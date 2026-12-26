@@ -29,7 +29,11 @@ export interface IpcContract {
   'settings:getLanguage': { args: []; result: Language }
   'settings:setLanguage': { args: [Language]; result: Language }
   'auth:login': { args: [LoginInput]; result: LoginResult }
+  'auth:pair': { args: []; result: PairDeviceResult }
 }
+
+export type PairDeviceResult =
+  { ok: true } | { ok: false; error: 'unauthorized' | 'conflict' | 'no_internet' | 'unknown' }
 
 export type IpcChannel = keyof IpcContract
 
@@ -39,4 +43,5 @@ export interface PosCloudApi {
   getLanguage: () => Promise<Language>
   setLanguage: (language: Language) => Promise<Language>
   login: (input: LoginInput) => Promise<LoginResult>
+  pair: () => Promise<PairDeviceResult>
 }
