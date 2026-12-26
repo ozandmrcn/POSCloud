@@ -46,3 +46,18 @@ describe('SignIn', () => {
     expect(html).toContain('role="alert"')
   })
 })
+
+describe('recent prints', () => {
+  it('shows the station and the result', () => {
+    const html = renderToStaticMarkup(
+      <Home
+        language="en"
+        status="connected"
+        prints={[{ id: '1', station: 'Bar', status: 'FAILED', at: '2026-12-26T10:00:00.000Z' }]}
+        onOpenSettings={() => {}}
+      />,
+    )
+    expect(html).toContain('Bar')
+    expect(html).toContain('Not printed')
+  })
+})

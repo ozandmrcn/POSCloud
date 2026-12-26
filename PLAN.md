@@ -97,7 +97,7 @@ Screens (the whole app):
 - [x] 4.4 Results: report `PRINTED` or `FAILED` with a short code (`PRINTER_NOT_FOUND`, `PRINTER_ERROR`,
   `RENDER_ERROR`); retry a failed print twice with a short delay first. Keep the ids of the last 500
   printed jobs on disk so a lost result never prints twice.
-- [ ] 4.5 A small "Recent prints" list on Home (last 10, time, station, status, no contents).
+- [x] 4.5 A small "Recent prints" list on Home (last 10, time, station, status, no contents).
 - [x] 4.6 Tests: ordering, dedupe after restart, retry policy, 50 jobs at once, both paper widths,
   Turkish characters in templates.
 

@@ -6,6 +6,7 @@ import {
   revokeSelfPrintDevice,
   switchBusiness,
 } from './api-client'
+import type { RecentPrint } from '../shared/ipc'
 import type { IpcHandlers } from './ipc'
 import { isLoginInput, isUuid, noArgs, singleArg } from './ipc-validation'
 import type { MemorySessionStore } from './session-store'
@@ -31,6 +32,7 @@ export interface HandlerContext {
   realtime?: RealtimeControl
   status: ConnectionStatusService
   tray?: TrayController
+  recentPrints?: () => RecentPrint[]
 }
 
 export function createHandlers({
@@ -44,6 +46,7 @@ export function createHandlers({
   realtime,
   status,
   tray,
+  recentPrints = () => [],
 }: HandlerContext): IpcHandlers {
   return {
     'app:getInfo': { parse: noArgs, run: () => ({ version }) },
@@ -109,6 +112,10 @@ export function createHandlers({
         paired: deviceStore.load() !== null,
         revoked: deviceTokenManager.wasRevoked(),
       }),
+    },
+    'prints:getRecent': {
+      parse: noArgs,
+      run: () => recentPrints(),
     },
     'status:get': {
       parse: noArgs,

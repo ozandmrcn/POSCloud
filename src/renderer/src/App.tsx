@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { ConnectionStatus } from '../../shared/connection-status'
 import type { Language } from '../../shared/i18n'
-import type { BusinessSummary } from '../../shared/ipc'
+import type { BusinessSummary, RecentPrint } from '../../shared/ipc'
 import { BusinessPicker } from './screens/BusinessPicker'
 import { Home } from './screens/Home'
 import { Settings } from './screens/Settings'
@@ -44,6 +44,22 @@ export function App() {
     }
   }, [])
 
+  const [prints, setPrints] = useState<RecentPrint[]>([])
+
+  useEffect(() => {
+    let alive = true
+    const load = () =>
+      void window.posCloud.getRecentPrints().then((next) => {
+        if (alive) setPrints(next)
+      })
+    load()
+    const unsubscribe = window.posCloud.onRecentPrintsChanged(load)
+    return () => {
+      alive = false
+      unsubscribe()
+    }
+  }, [])
+
   // Screen readers and uppercase rules (i and İ) follow this attribute.
   useEffect(() => {
     if (language) document.documentElement.lang = language
@@ -70,7 +86,12 @@ export function App() {
           onPick={() => setScreen('home')}
         />
       ) : screen === 'home' ? (
-        <Home language={language} status={status} onOpenSettings={() => setScreen('settings')} />
+        <Home
+          language={language}
+          status={status}
+          prints={prints}
+          onOpenSettings={() => setScreen('settings')}
+        />
       ) : (
         <Settings
           language={language}

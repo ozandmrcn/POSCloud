@@ -32,7 +32,15 @@ export interface DeviceStatus {
 
 export type ChangeBusinessResult = { ok: true } | { ok: false; error: 'no_internet' | 'unknown' }
 
+export interface RecentPrint {
+  id: string
+  station: string
+  status: 'PRINTED' | 'FAILED'
+  at: string
+}
+
 export interface IpcContract {
+  'prints:getRecent': { args: []; result: RecentPrint[] }
   'app:getInfo': { args: []; result: AppInfo }
   'settings:getLanguage': { args: []; result: Language }
   'settings:setLanguage': { args: [Language]; result: Language }
@@ -53,6 +61,7 @@ export type IpcChannel = keyof IpcContract
 export interface IpcEventContract {
   'device:revoked': []
   'status:changed': [ConnectionStatus]
+  'prints:changed': []
 }
 
 export type IpcEventChannel = keyof IpcEventContract
@@ -69,4 +78,6 @@ export interface PosCloudApi {
   onConnectionStatusChanged: (listener: (status: ConnectionStatus) => void) => () => void
   changeBusiness: () => Promise<ChangeBusinessResult>
   onDeviceRevoked: (listener: () => void) => () => void
+  getRecentPrints: () => Promise<RecentPrint[]>
+  onRecentPrintsChanged: (listener: () => void) => () => void
 }

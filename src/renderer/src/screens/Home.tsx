@@ -5,17 +5,20 @@ import {
   type ConnectionStatus,
 } from '../../../shared/connection-status'
 import { translate, type Language } from '../../../shared/i18n'
+import type { RecentPrint } from '../../../shared/ipc'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
+import { RecentPrints } from '../components/RecentPrints'
 import { StatusPill } from '../components/StatusPill'
 
 interface HomeProps {
   language: Language
   status: ConnectionStatus
+  prints?: RecentPrint[]
   onOpenSettings: () => void
 }
 
-export function Home({ language, status, onOpenSettings }: HomeProps) {
+export function Home({ language, status, prints = [], onOpenSettings }: HomeProps) {
   return (
     <>
       <header className="flex items-center justify-between">
@@ -31,6 +34,7 @@ export function Home({ language, status, onOpenSettings }: HomeProps) {
           label={translate(language, statusMessageKey(status))}
         />
       </Card>
+      <RecentPrints language={language} prints={prints} />
     </>
   )
 }

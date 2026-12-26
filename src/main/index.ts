@@ -127,6 +127,7 @@ function start(): void {
     })
     queue = new PrintQueue({
       store: filePrintStore(join(app.getPath('userData'), 'print-queue.json')),
+      onChange: () => mainWindow?.webContents.send('prints:changed'),
       listPrinters: async () => {
         if (!mainWindow) throw new Error('No window')
         return (await mainWindow.webContents.getPrintersAsync()).map((printer) => printer.name)
@@ -181,6 +182,13 @@ function start(): void {
       realtime: connection,
       status,
       tray,
+      recentPrints: () =>
+        (queue?.recent(10) ?? []).map(({ id, station, status: result, at }) => ({
+          id,
+          station,
+          status: result,
+          at,
+        })),
     })
     registerIpc(ipcMain, handlers, appUrl())
     showMainWindow()

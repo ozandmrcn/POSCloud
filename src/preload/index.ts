@@ -26,6 +26,13 @@ const api: PosCloudApi = {
     return () => ipcRenderer.removeListener(channel, callback)
   },
   changeBusiness: () => invoke('device:changeBusiness'),
+  getRecentPrints: () => invoke('prints:getRecent'),
+  onRecentPrintsChanged: (listener) => {
+    const channel: IpcEventChannel = 'prints:changed'
+    const callback = () => listener()
+    ipcRenderer.on(channel, callback)
+    return () => ipcRenderer.removeListener(channel, callback)
+  },
   onDeviceRevoked: (listener) => {
     const channel: IpcEventChannel = 'device:revoked'
     const callback = () => listener()
