@@ -229,6 +229,38 @@ export async function revokeSelfPrintDevice(
   return { ok: true }
 }
 
+export type SetDevicePrintersOutcome =
+  { ok: true } | { ok: false; error: 'no_internet' | 'unauthorized' | 'device_revoked' | 'unknown' }
+
+/** Reports the PC's local printers to the server; replaces the previous list. */
+export async function setDevicePrinters(
+  deps: ApiClientDeps,
+  accessToken: string,
+  printers: { name: string; isDefault: boolean }[],
+): Promise<SetDevicePrintersOutcome> {
+  const fetchFn = deps.fetchFn ?? fetch
+  const url = `${normalizeBaseUrl(deps.baseUrl)}/v1/print-devices/me/printers`
+  let response: Response
+  try {
+    response = await fetchFn(url, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({ printers }),
+    })
+  } catch {
+    return { ok: false, error: 'no_internet' }
+  }
+  if (response.status === 401 || response.status === 403) {
+    const code = await readErrorCode(response)
+    return { ok: false, error: code === 'DEVICE_REVOKED' ? 'device_revoked' : 'unauthorized' }
+  }
+  if (!response.ok) return { ok: false, error: 'unknown' }
+  return { ok: true }
+}
+
 /** Reads `error.code` from the backend's `{ error: { code, message } }` payload. */
 export async function readErrorCode(response: Response): Promise<string | null> {
   let body: unknown

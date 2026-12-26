@@ -65,7 +65,7 @@ Screens (the whole app):
   `src/renderer/src/components/StatusPill.tsx`, `src/renderer/src/screens/Home.tsx`,
   `src/main/tray.ts`. Tests in `src/shared/connection-status.spec.ts` and
   `src/main/connection-status.spec.ts`.
-- [ ] 2.3 Local printers: list them with Electron's printer API, report them to the server on start and
+- [x] 2.3 Local printers: list them with Electron's printer API, report them to the server on start and
   when they change (backend 21.2), and notice a printer that disappears.
 - [ ] 2.4 Tray: icon with the status color, menu with "Open", "Print test page", "Quit". Closing the
   window keeps the app running in the tray.
