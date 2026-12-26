@@ -145,3 +145,27 @@ export async function requestTestPrint(
     return false
   }
 }
+
+/** Tells the server how a job ended. The first result wins; a repeat changes nothing. */
+export async function reportPrintResult(
+  deps: PrintJobsApiDeps,
+  accessToken: string,
+  jobId: string,
+  status: 'PRINTED' | 'FAILED',
+  errorCode?: string,
+): Promise<Response | null> {
+  const fetchFn = deps.fetchFn ?? fetch
+  const url = `${normalizeBaseUrl(deps.baseUrl)}/v1/print-jobs/${encodeURIComponent(jobId)}/result`
+  try {
+    return await fetchFn(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({ status, ...(errorCode ? { errorCode } : {}) }),
+    })
+  } catch {
+    return null
+  }
+}

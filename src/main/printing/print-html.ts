@@ -1,4 +1,5 @@
 import { BrowserWindow } from 'electron'
+import { PrintTimeoutError } from './print-queue'
 
 const PRINT_TIMEOUT_MS = 60_000
 const PIXELS_PER_MM = 96 / 25.4
@@ -41,7 +42,10 @@ function print(
   pageSize: { width: number; height: number },
 ): Promise<void> {
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('Print timed out')), PRINT_TIMEOUT_MS)
+    const timer = setTimeout(
+      () => reject(new PrintTimeoutError('Print timed out')),
+      PRINT_TIMEOUT_MS,
+    )
     window.webContents.print(
       {
         silent: true,

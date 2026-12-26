@@ -86,19 +86,19 @@ Screens (the whole app):
 
 ## Phase 4: Printing and the queue
 
-- [ ] 4.1 Job intake (backend 21.5): jobs from the socket and from the pull are merged by id; a job already
+- [x] 4.1 Job intake (backend 21.5): jobs from the socket and from the pull are merged by id; a job already
   queued or printed is ignored.
-- [ ] 4.2 One queue per printer: jobs print one after another, oldest first. Many jobs at once (a busy
+- [x] 4.2 One queue per printer: jobs print one after another, oldest first. Many jobs at once (a busy
   Friday night) never block the UI and never get lost when the app restarts: the queue is saved on disk.
 - [x] 4.3 Templates: kitchen ticket (large item names, quantity, notes, table, waiter, time, "LATE" line
   for late jobs), bill summary and payment slip (lines, discounts, VAT breakdown, totals, footer, the
   no-fiscal-value wording exactly as sent), test page. 58 and 80 mm layouts. Rendered as HTML in a hidden
   window and printed silently to the chosen printer.
-- [ ] 4.4 Results: report `PRINTED` or `FAILED` with a short code (`PRINTER_NOT_FOUND`, `PRINTER_ERROR`,
+- [x] 4.4 Results: report `PRINTED` or `FAILED` with a short code (`PRINTER_NOT_FOUND`, `PRINTER_ERROR`,
   `RENDER_ERROR`); retry a failed print twice with a short delay first. Keep the ids of the last 500
   printed jobs on disk so a lost result never prints twice.
 - [ ] 4.5 A small "Recent prints" list on Home (last 10, time, station, status, no contents).
-- [ ] 4.6 Tests: ordering, dedupe after restart, retry policy, 50 jobs at once, both paper widths,
+- [x] 4.6 Tests: ordering, dedupe after restart, retry policy, 50 jobs at once, both paper widths,
   Turkish characters in templates.
 
 ## Phase 5: Settings and auto-send

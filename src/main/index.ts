@@ -9,11 +9,15 @@ import { readDefaultPrinter } from './default-printer'
 import { denyPermissions, hardenApp } from './harden'
 import { registerIpc } from './ipc'
 import { MemorySessionStore } from './session-store'
+import { printHtml } from './printing/print-html'
+import { PrintQueue } from './printing/print-queue'
+import { filePrintStore } from './printing/print-store'
+import { renderJobHtml } from './printing/templates'
 import { readSettings } from './settings-store'
 import { DeviceStore } from './device-store'
 import { DeviceTokenManager } from './device-token'
 import { PrintersController } from './printers'
-import { requestTestPrint } from './print-jobs-api'
+import { reportPrintResult, requestTestPrint } from './print-jobs-api'
 import { RealtimeClient } from './realtime-client'
 import { TrayController } from './tray'
 import { appUrl, createMainWindow } from './window'
@@ -87,14 +91,18 @@ function start(): void {
     // Everything that runs only while this PC is paired.
     let realtime: RealtimeClient | null = null
     let printers: PrintersController | null = null
+    let queue: PrintQueue | null = null
     const connection = {
       start: () => {
+        queue?.start()
         realtime?.start()
         printers?.start()
       },
       stop: () => {
         realtime?.stop()
         printers?.stop()
+        // Only "change business" and a removed PC stop the connection.
+        queue?.reset()
       },
     }
     const deviceTokenManager = new DeviceTokenManager({
@@ -111,11 +119,35 @@ function start(): void {
     realtime = new RealtimeClient({
       baseUrl: apiUrl(),
       deviceTokenManager,
-      onStatusChange: (next) => status.setRealtimeStatus(next),
-      onJobs: (jobs) => {
-        // Jobs are queued for printing by the next phase (4.x). For now we only
-        // record the intake point; the queue/printer is not implemented yet.
-        void jobs
+      onStatusChange: (next) => {
+        status.setRealtimeStatus(next)
+        if (next === 'connected') void queue?.flushReports()
+      },
+      onJobs: (jobs) => queue?.add(jobs),
+    })
+    queue = new PrintQueue({
+      store: filePrintStore(join(app.getPath('userData'), 'print-queue.json')),
+      listPrinters: async () => {
+        if (!mainWindow) throw new Error('No window')
+        return (await mainWindow.webContents.getPrintersAsync()).map((printer) => printer.name)
+      },
+      render: (job) => renderJobHtml(job, currentLanguage()),
+      print: (html, job) =>
+        printHtml(html, { printerName: job.printerName ?? '', paperWidth: job.paperWidth }),
+      report: async (result) => {
+        const token = await deviceTokenManager.getToken()
+        if (!token.ok) return 'retry'
+        const response = await reportPrintResult(
+          { baseUrl: apiUrl() },
+          token.token.accessToken,
+          result.id,
+          result.status,
+          result.errorCode,
+        )
+        if (!response) return 'retry'
+        if (response.ok) return 'ok'
+        if (await deviceTokenManager.noteResponse(response)) return 'retry'
+        return response.status === 400 || response.status === 404 ? 'rejected' : 'retry'
       },
     })
     printers = new PrintersController({
