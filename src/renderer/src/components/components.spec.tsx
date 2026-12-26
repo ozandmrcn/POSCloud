@@ -6,6 +6,7 @@ import { Tutorial } from '../screens/Tutorial'
 import { StationList } from './StationList'
 import { StatusPill } from './StatusPill'
 import { Switch } from './Switch'
+import { UpdateStatus } from './UpdateStatus'
 
 describe('Home', () => {
   it.each([
@@ -99,5 +100,36 @@ describe('station list', () => {
     expect(
       renderToStaticMarkup(<StationList language="en" onOpen={() => {}} result={{ ok: false }} />),
     ).toContain('cannot be shown')
+  })
+})
+
+describe('updates', () => {
+  const render = (state: Parameters<typeof UpdateStatus>[0]['state']) =>
+    renderToStaticMarkup(
+      <UpdateStatus
+        language="en"
+        state={state}
+        onCheck={() => {}}
+        onDownload={() => {}}
+        onRestart={() => {}}
+      />,
+    )
+
+  it('offers the download, shows progress and then the restart', () => {
+    expect(render({ status: 'available', version: '1.2.0' })).toContain('Version 1.2.0')
+    expect(render({ status: 'downloading', version: '1.2.0', percent: 42 })).toContain('42%')
+    expect(render({ status: 'ready', version: '1.2.0' })).toContain('Restart and update')
+  })
+
+  it('says on Home that a new version exists', () => {
+    const html = renderToStaticMarkup(
+      <Home
+        language="en"
+        status="connected"
+        update={{ status: 'available', version: '1.2.0' }}
+        onOpenSettings={() => {}}
+      />,
+    )
+    expect(html).toContain('Version 1.2.0 is available.')
   })
 })

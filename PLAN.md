@@ -153,7 +153,7 @@ so a printer PC gets no more rights than it needs. Needs a server that lets a pa
 
 ## Phase 9: Updates the owner controls
 
-- [ ] 9.1 "Check for updates" in Settings shows the new version, downloads it with a progress bar and
+- [x] 9.1 "Check for updates" in Settings shows the new version, downloads it with a progress bar and
   installs with "Restart and update".
 - [ ] 9.2 "Update automatically" setting, off by default. While off nothing downloads by itself; the app
   only says that a new version exists. (Changes 7.3, where downloading is automatic.)

@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react'
 import type { ConnectionStatus } from '../../shared/connection-status'
 import type { Language } from '../../shared/i18n'
-import type { BusinessSummary, RecentPrint, Station, StationsResult } from '../../shared/ipc'
+import type {
+  BusinessSummary,
+  RecentPrint,
+  Station,
+  StationsResult,
+  UpdateState,
+} from '../../shared/ipc'
 import { BusinessPicker } from './screens/BusinessPicker'
 import { Home } from './screens/Home'
 import { StationScreen } from './screens/Station'
@@ -58,6 +64,21 @@ export function App() {
       })
     load()
     const unsubscribe = window.posCloud.onRecentPrintsChanged(load)
+    return () => {
+      alive = false
+      unsubscribe()
+    }
+  }, [])
+
+  const [update, setUpdate] = useState<UpdateState>({ status: 'idle' })
+
+  useEffect(() => {
+    let alive = true
+    const apply = (next: UpdateState) => {
+      if (alive) setUpdate(next)
+    }
+    void window.posCloud.getUpdateState().then(apply)
+    const unsubscribe = window.posCloud.onUpdateStateChanged(apply)
     return () => {
       alive = false
       unsubscribe()
@@ -132,6 +153,7 @@ export function App() {
           prints={prints}
           businessName={businessName}
           stations={stations}
+          update={update}
           onOpenStation={(next) => {
             setStation(next)
             setScreen('station')
@@ -144,6 +166,7 @@ export function App() {
         <Settings
           language={language}
           version={version}
+          update={update}
           onLanguageChange={(next) => void window.posCloud.setLanguage(next).then(setLanguage)}
           onChangeBusiness={() => {
             setStations(null)

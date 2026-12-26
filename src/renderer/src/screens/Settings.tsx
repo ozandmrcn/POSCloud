@@ -6,17 +6,12 @@ import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { Select } from '../components/Select'
 import { Switch } from '../components/Switch'
-
-const updateMessages: Record<UpdateState, MessageKey> = {
-  up_to_date: 'updateUpToDate',
-  downloading: 'updateDownloading',
-  ready: 'updateReady',
-  unavailable: 'updateUnavailable',
-}
+import { UpdateStatus } from '../components/UpdateStatus'
 
 interface SettingsProps {
   language: Language
   version: string
+  update: UpdateState
   onLanguageChange: (language: Language) => void
   onChangeBusiness: () => void
   onBack: () => void
@@ -26,6 +21,7 @@ interface SettingsProps {
 export function Settings({
   language,
   version,
+  update,
   onLanguageChange,
   onChangeBusiness,
   onBack,
@@ -37,7 +33,6 @@ export function Settings({
   const [autoSendFailed, setAutoSendFailed] = useState(false)
   const [startWithWindows, setStartWithWindows] = useState(false)
   const [device, setDevice] = useState<DeviceInfo | null>(null)
-  const [update, setUpdate] = useState<UpdateState | null>(null)
 
   useEffect(() => {
     void window.posCloud.getAutoSend().then((result) => {
@@ -161,23 +156,13 @@ export function Settings({
           </p>
         ) : null}
         <p className="text-muted text-sm">{translate(language, 'version', { version })}</p>
-        {update ? (
-          <p className="text-sm" role="status">
-            {translate(language, updateMessages[update])}
-          </p>
-        ) : null}
-        {update === 'ready' ? (
-          <Button onClick={() => void window.posCloud.restartToUpdate()}>
-            {translate(language, 'updateRestart')}
-          </Button>
-        ) : (
-          <Button
-            variant="secondary"
-            onClick={() => void window.posCloud.checkForUpdates().then(setUpdate)}
-          >
-            {translate(language, 'checkUpdates')}
-          </Button>
-        )}
+        <UpdateStatus
+          language={language}
+          state={update}
+          onCheck={() => void window.posCloud.checkForUpdates()}
+          onDownload={() => void window.posCloud.downloadUpdate()}
+          onRestart={() => void window.posCloud.restartToUpdate()}
+        />
         {onShowTutorial ? (
           <Button variant="ghost" onClick={onShowTutorial}>
             {translate(language, 'showTutorial')}

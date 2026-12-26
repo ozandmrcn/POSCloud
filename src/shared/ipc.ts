@@ -46,7 +46,14 @@ export interface DeviceInfo {
 
 export type AutoSendResult = { ok: true; enabled: boolean } | { ok: false }
 
-export type UpdateState = 'up_to_date' | 'downloading' | 'ready' | 'unavailable'
+export type UpdateState =
+  | { status: 'idle' }
+  | { status: 'up_to_date' }
+  | { status: 'check_failed' }
+  | { status: 'available'; version: string }
+  | { status: 'downloading'; version: string; percent: number }
+  | { status: 'download_failed'; version: string }
+  | { status: 'ready'; version: string }
 
 export type PaperWidth = 58 | 80
 
@@ -80,7 +87,9 @@ export interface IpcContract {
   'settings:setStartWithWindows': { args: [boolean]; result: boolean }
   'tutorial:isSeen': { args: []; result: boolean }
   'tutorial:markSeen': { args: []; result: boolean }
+  'update:getState': { args: []; result: UpdateState }
   'update:check': { args: []; result: UpdateState }
+  'update:download': { args: []; result: boolean }
   'update:restart': { args: []; result: boolean }
   'prints:getRecent': { args: []; result: RecentPrint[] }
   'app:getInfo': { args: []; result: AppInfo }
@@ -104,6 +113,7 @@ export interface IpcEventContract {
   'device:revoked': []
   'status:changed': [ConnectionStatus]
   'prints:changed': []
+  'update:changed': [UpdateState]
 }
 
 export type IpcEventChannel = keyof IpcEventContract
@@ -132,7 +142,10 @@ export interface PosCloudApi {
   setStartWithWindows: (enabled: boolean) => Promise<boolean>
   isTutorialSeen: () => Promise<boolean>
   markTutorialSeen: () => Promise<boolean>
+  getUpdateState: () => Promise<UpdateState>
+  onUpdateStateChanged: (listener: (state: UpdateState) => void) => () => void
   checkForUpdates: () => Promise<UpdateState>
+  downloadUpdate: () => Promise<boolean>
   restartToUpdate: () => Promise<boolean>
   onRecentPrintsChanged: (listener: () => void) => () => void
 }

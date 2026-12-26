@@ -148,7 +148,15 @@ export function createHandlers({
         return true
       },
     },
-    'update:check': { parse: noArgs, run: () => updater?.check() ?? 'unavailable' },
+    'update:getState': { parse: noArgs, run: () => updater?.getState() ?? { status: 'idle' } },
+    'update:check': { parse: noArgs, run: () => updater?.check() ?? { status: 'check_failed' } },
+    'update:download': {
+      parse: noArgs,
+      run: () => {
+        updater?.download()
+        return true
+      },
+    },
     'update:restart': {
       parse: noArgs,
       run: () => {
