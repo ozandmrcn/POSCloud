@@ -17,6 +17,7 @@ const api: PosCloudApi = {
   login: (input) => invoke('auth:login', input),
   pair: () => invoke('auth:pair'),
   getDeviceStatus: () => invoke('device:getStatus'),
+  changeBusiness: () => invoke('device:changeBusiness'),
   onDeviceRevoked: (listener) => {
     const channel: IpcEventChannel = 'device:revoked'
     const callback = () => listener()

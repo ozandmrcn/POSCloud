@@ -1,0 +1,161 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createHandlers } from './handlers'
+import type { MemorySessionStore } from './session-store'
+
+const apiBaseUrl = 'https://api.example.test'
+
+function stubApi() {
+  vi.stubGlobal('__POS_API_URL__', apiBaseUrl)
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+function makeStore(initial: unknown = null) {
+  let current = initial
+  return {
+    load: vi.fn(() => current),
+    save: vi.fn((v: unknown) => {
+      current = v
+    }),
+    clear: vi.fn(() => {
+      current = null
+    }),
+  }
+}
+
+function makeSession() {
+  return {
+    set: vi.fn(),
+    get: vi.fn(() => null),
+    clear: vi.fn(),
+  } as unknown as MemorySessionStore & { clear: ReturnType<typeof vi.fn> }
+}
+
+function makeTokenManager(outcome: unknown) {
+  return {
+    getToken: vi.fn().mockResolvedValue(outcome),
+    reset: vi.fn(),
+    wasRevoked: vi.fn().mockReturnValue(false),
+    refresh: vi.fn(),
+  }
+}
+
+function makeHandlers(
+  deviceStore: ReturnType<typeof makeStore>,
+  sessionStore: MemorySessionStore,
+  tokenManager: ReturnType<typeof makeTokenManager>,
+) {
+  return createHandlers({
+    version: '1.0.0',
+    systemLocale: 'en-US',
+    settingsFile: 'C:/tmp/settings.json',
+    apiUrl: apiBaseUrl,
+    sessionStore,
+    deviceStore: deviceStore as never,
+    deviceTokenManager: tokenManager as never,
+  })
+}
+
+function jsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  })
+}
+
+const validToken = { ok: true, token: { accessToken: 'device-token-1' } }
+
+describe('device:changeBusiness handler', () => {
+  it('revokes the device on the server, then clears local data', async () => {
+    stubApi()
+    const deviceStore = makeStore({ deviceId: 'd1', deviceSecret: 'secret' })
+    const sessionStore = makeSession()
+    const tokenManager = makeTokenManager(validToken)
+    const fetchFn = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 204 }))
+    vi.stubGlobal('fetch', fetchFn)
+
+    const result = await makeHandlers(deviceStore, sessionStore, tokenManager)[
+      'device:changeBusiness'
+    ].run()
+
+    expect(result).toEqual({ ok: true })
+    expect(fetchFn).toHaveBeenCalledWith(
+      'https://api.example.test/v1/print-devices/me',
+      expect.objectContaining({
+        method: 'DELETE',
+        headers: { Authorization: 'Bearer device-token-1' },
+      }),
+    )
+    expect(deviceStore.clear).toHaveBeenCalledTimes(1)
+    expect(sessionStore.clear).toHaveBeenCalledTimes(1)
+    expect(tokenManager.reset).toHaveBeenCalledTimes(1)
+  })
+
+  it('clears locally when the server reports the device was already revoked', async () => {
+    stubApi()
+    const deviceStore = makeStore({ deviceId: 'd1', deviceSecret: 'secret' })
+    const sessionStore = makeSession()
+    const tokenManager = makeTokenManager(validToken)
+    const fetchFn = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(jsonResponse({ error: { code: 'DEVICE_REVOKED' } }, 401))
+    vi.stubGlobal('fetch', fetchFn)
+
+    const result = await makeHandlers(deviceStore, sessionStore, tokenManager)[
+      'device:changeBusiness'
+    ].run()
+
+    expect(result).toEqual({ ok: true })
+    expect(deviceStore.clear).toHaveBeenCalledTimes(1)
+    expect(tokenManager.reset).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not clear local data when revocation cannot be confirmed (no internet)', async () => {
+    stubApi()
+    const deviceStore = makeStore({ deviceId: 'd1', deviceSecret: 'secret' })
+    const sessionStore = makeSession()
+    const tokenManager = makeTokenManager(validToken)
+    const fetchFn = vi.fn<typeof fetch>().mockRejectedValue(new TypeError('fetch failed'))
+    vi.stubGlobal('fetch', fetchFn)
+
+    const result = await makeHandlers(deviceStore, sessionStore, tokenManager)[
+      'device:changeBusiness'
+    ].run()
+
+    expect(result).toEqual({ ok: false, error: 'no_internet' })
+    expect(deviceStore.clear).not.toHaveBeenCalled()
+    expect(tokenManager.reset).not.toHaveBeenCalled()
+  })
+
+  it('does not clear local data when a device token cannot be obtained', async () => {
+    stubApi()
+    const deviceStore = makeStore({ deviceId: 'd1', deviceSecret: 'secret' })
+    const sessionStore = makeSession()
+    const tokenManager = makeTokenManager({ ok: false, error: 'no_internet' })
+
+    const result = await makeHandlers(deviceStore, sessionStore, tokenManager)[
+      'device:changeBusiness'
+    ].run()
+
+    expect(result).toEqual({ ok: false, error: 'no_internet' })
+    expect(deviceStore.clear).not.toHaveBeenCalled()
+    expect(tokenManager.reset).not.toHaveBeenCalled()
+  })
+
+  it('clears locally when the device was already revoked or nothing is paired', async () => {
+    stubApi()
+    const deviceStore = makeStore(null)
+    const sessionStore = makeSession()
+    const tokenManager = makeTokenManager({ ok: false, error: 'no_device' })
+
+    const result = await makeHandlers(deviceStore, sessionStore, tokenManager)[
+      'device:changeBusiness'
+    ].run()
+
+    expect(result).toEqual({ ok: true })
+    expect(deviceStore.clear).toHaveBeenCalledTimes(1)
+    expect(tokenManager.reset).toHaveBeenCalledTimes(1)
+  })
+})

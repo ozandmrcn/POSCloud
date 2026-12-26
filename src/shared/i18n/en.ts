@@ -20,4 +20,10 @@ export const en = {
   askOwnerPrinterPermission: 'Ask the business owner for printer permission',
   pairError: 'Could not connect this PC. Try again.',
   deviceRevoked: 'This PC was removed from the business',
+  changeBusiness: 'Change business',
+  changeBusinessConfirm:
+    'This will disconnect this PC from the business. You can connect it to another business after signing in again.',
+  changeBusinessAction: 'Change business',
+  cancel: 'Cancel',
+  changeBusinessError: 'Could not change the business. Try again.',
 }

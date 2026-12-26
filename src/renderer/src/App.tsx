@@ -60,6 +60,11 @@ export function App() {
           language={language}
           version={version}
           onLanguageChange={(next) => void window.posCloud.setLanguage(next).then(setLanguage)}
+          onChangeBusiness={() => {
+            setRevoked(false)
+            setBusinesses([])
+            setScreen('signIn')
+          }}
           onBack={() => setScreen('home')}
         />
       )}

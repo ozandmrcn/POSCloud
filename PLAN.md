@@ -52,7 +52,7 @@ Screens (the whole app):
   name (editable later), store the device id and secret with `safeStorage`, then discard the user tokens.
 - [x] 1.4 Stay connected: exchange the device secret for a device token when needed and before it
   expires; on `DEVICE_REVOKED` show "This PC was removed from the business" and go back to sign in.
-- [ ] 1.5 Change business: confirm, revoke the device (backend 21.2), clear local data, back to sign in.
+- [x] 1.5 Change business: confirm, revoke the device (backend 21.2), clear local data, back to sign in.
 - [ ] 1.6 Tests: IPC validation, token refresh timing, revoked device, secret never written in plain text.
 
 ## Phase 2: Connection and printers

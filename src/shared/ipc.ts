@@ -29,6 +29,8 @@ export interface DeviceStatus {
   revoked: boolean
 }
 
+export type ChangeBusinessResult = { ok: true } | { ok: false; error: 'no_internet' | 'unknown' }
+
 export interface IpcContract {
   'app:getInfo': { args: []; result: AppInfo }
   'settings:getLanguage': { args: []; result: Language }
@@ -36,6 +38,7 @@ export interface IpcContract {
   'auth:login': { args: [LoginInput]; result: LoginResult }
   'auth:pair': { args: []; result: PairDeviceResult }
   'device:getStatus': { args: []; result: DeviceStatus }
+  'device:changeBusiness': { args: []; result: ChangeBusinessResult }
 }
 
 export type PairDeviceResult =
@@ -58,5 +61,6 @@ export interface PosCloudApi {
   login: (input: LoginInput) => Promise<LoginResult>
   pair: () => Promise<PairDeviceResult>
   getDeviceStatus: () => Promise<DeviceStatus>
+  changeBusiness: () => Promise<ChangeBusinessResult>
   onDeviceRevoked: (listener: () => void) => () => void
 }

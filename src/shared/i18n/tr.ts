@@ -22,4 +22,10 @@ export const tr: Record<keyof typeof en, string> = {
   askOwnerPrinterPermission: 'Yazıcı izni için işletme sahibine başvurun',
   pairError: 'Bu bilgisayar bağlanamadı. Tekrar deneyin.',
   deviceRevoked: 'Bu bilgisayar işletmeden çıkarıldı',
+  changeBusiness: 'İşletmeyi değiştir',
+  changeBusinessConfirm:
+    'Bu işlem bu bilgisayarın işletme bağlantısını keser. Tekrar giriş yaptıktan sonra başka bir işletmeye bağlayabilirsiniz.',
+  changeBusinessAction: 'İşletmeyi değiştir',
+  cancel: 'Vazgeç',
+  changeBusinessError: 'İşletme değiştirilemedi. Tekrar deneyin.',
 }

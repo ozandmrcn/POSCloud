@@ -139,6 +139,9 @@ export type DeviceTokenApiResult =
       error: 'no_internet' | 'invalid_credentials' | 'device_revoked' | 'rate_limited' | 'unknown'
     }
 
+export type RevokeSelfDeviceResult =
+  { ok: true } | { ok: false; error: 'no_internet' | 'unauthorized' | 'device_revoked' | 'unknown' }
+
 /** Trades the stored device credential for a short-lived device access token. */
 export async function exchangeDeviceToken(
   deps: ApiClientDeps,
@@ -196,6 +199,34 @@ export async function exchangeDeviceToken(
     deviceId: record.deviceId,
     businessId: record.businessId,
   }
+}
+
+/**
+ * Revokes the calling device using its own device access token ("change business").
+ * The backend returns 204 when revoked and also when it was already revoked.
+ */
+export async function revokeSelfPrintDevice(
+  deps: ApiClientDeps,
+  accessToken: string,
+): Promise<RevokeSelfDeviceResult> {
+  const fetchFn = deps.fetchFn ?? fetch
+  const url = `${normalizeBaseUrl(deps.baseUrl)}/v1/print-devices/me`
+  let response: Response
+  try {
+    response = await fetchFn(url, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${accessToken}` },
+    })
+  } catch {
+    return { ok: false, error: 'no_internet' }
+  }
+  if (response.status === 204) return { ok: true }
+  if (response.status === 401) {
+    const code = await readErrorCode(response)
+    return { ok: false, error: code === 'DEVICE_REVOKED' ? 'device_revoked' : 'unauthorized' }
+  }
+  if (!response.ok) return { ok: false, error: 'unknown' }
+  return { ok: true }
 }
 
 /** Reads `error.code` from the backend's `{ error: { code, message } }` payload. */

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { exchangeDeviceToken, loginWithPassword } from './api-client'
+import { exchangeDeviceToken, loginWithPassword, revokeSelfPrintDevice } from './api-client'
 
 const baseUrl = 'https://api.example.test'
 
@@ -188,6 +188,54 @@ describe('exchangeDeviceToken', () => {
       }),
     )
     expect(await exchangeDeviceToken({ baseUrl, fetchFn: wrongDevice }, credentials)).toEqual({
+      ok: false,
+      error: 'unknown',
+    })
+  })
+})
+
+describe('revokeSelfPrintDevice', () => {
+  it('sends a DELETE with the device bearer token and treats 204 as success', async () => {
+    const fetchFn = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 204 }))
+
+    const result = await revokeSelfPrintDevice({ baseUrl, fetchFn }, 'device-token-1')
+    expect(result).toEqual({ ok: true })
+    expect(fetchFn).toHaveBeenCalledWith(
+      'https://api.example.test/v1/print-devices/me',
+      expect.objectContaining({
+        method: 'DELETE',
+        headers: { Authorization: 'Bearer device-token-1' },
+      }),
+    )
+  })
+
+  it('maps DEVICE_REVOKED and other 401 responses', async () => {
+    const revoked = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(jsonResponse({ error: { code: 'DEVICE_REVOKED' } }, 401))
+    expect(await revokeSelfPrintDevice({ baseUrl, fetchFn: revoked }, 't')).toEqual({
+      ok: false,
+      error: 'device_revoked',
+    })
+
+    const unauthorized = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(jsonResponse({ error: { code: 'INVALID_TOKEN' } }, 401))
+    expect(await revokeSelfPrintDevice({ baseUrl, fetchFn: unauthorized }, 't')).toEqual({
+      ok: false,
+      error: 'unauthorized',
+    })
+  })
+
+  it('maps network and unexpected errors', async () => {
+    const offline = vi.fn<typeof fetch>().mockRejectedValue(new TypeError('fetch failed'))
+    expect(await revokeSelfPrintDevice({ baseUrl, fetchFn: offline }, 't')).toEqual({
+      ok: false,
+      error: 'no_internet',
+    })
+
+    const server = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({}, 500))
+    expect(await revokeSelfPrintDevice({ baseUrl, fetchFn: server }, 't')).toEqual({
       ok: false,
       error: 'unknown',
     })

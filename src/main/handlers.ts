@@ -1,5 +1,5 @@
 import { isLanguage, resolveLanguage } from '../shared/i18n'
-import { loginWithPassword, pairPrintDevice } from './api-client'
+import { loginWithPassword, pairPrintDevice, revokeSelfPrintDevice } from './api-client'
 import type { IpcHandlers } from './ipc'
 import { isLoginInput, noArgs, singleArg } from './ipc-validation'
 import type { MemorySessionStore } from './session-store'
@@ -79,6 +79,39 @@ export function createHandlers({
         paired: deviceStore.load() !== null,
         revoked: deviceTokenManager.wasRevoked(),
       }),
+    },
+    'device:changeBusiness': {
+      parse: noArgs,
+      run: async () => {
+        const tokenResult = await deviceTokenManager.getToken()
+        if (tokenResult.ok) {
+          const revokeResult = await revokeSelfPrintDevice(
+            { baseUrl: apiUrl },
+            tokenResult.token.accessToken,
+          )
+          // A network/unknown failure means we could not confirm revocation.
+          if (!revokeResult.ok && revokeResult.error !== 'device_revoked') {
+            return {
+              ok: false,
+              error: revokeResult.error === 'no_internet' ? 'no_internet' : 'unknown',
+            }
+          }
+        } else if (tokenResult.error === 'device_revoked' || tokenResult.error === 'no_device') {
+          // Already revoked remotely, or nothing paired locally: just clear local state.
+        } else {
+          // Cannot obtain a device token (offline/rate limited/unknown), so we cannot
+          // confirm revocation on the server. Keep local state so the user can retry.
+          return {
+            ok: false,
+            error: tokenResult.error === 'no_internet' ? 'no_internet' : 'unknown',
+          }
+        }
+
+        deviceStore.clear()
+        sessionStore.clear()
+        deviceTokenManager.reset()
+        return { ok: true }
+      },
     },
   }
 }
