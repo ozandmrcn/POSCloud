@@ -148,7 +148,7 @@ export function createHandlers({
           version,
         )
         if (!result.ok) return { ok: false, error: result.error }
-        deviceStore.save({ deviceId: result.deviceId, deviceSecret: result.deviceSecret })
+        await deviceStore.save({ deviceId: result.deviceId, deviceSecret: result.deviceSecret })
         sessionStore.clear()
         deviceTokenManager.reset()
         void deviceTokenManager.refresh()
@@ -158,8 +158,8 @@ export function createHandlers({
     },
     'device:getStatus': {
       parse: noArgs,
-      run: () => ({
-        paired: deviceStore.load() !== null,
+      run: async () => ({
+        paired: (await deviceStore.load()) !== null,
         revoked: deviceTokenManager.wasRevoked(),
       }),
     },

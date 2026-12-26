@@ -75,14 +75,14 @@ function start(): void {
       getStatusLabel: (current) =>
         translate(
           currentLanguage(),
-          deviceStore.load() ? statusMessageKey(current) : 'statusNotConnected',
+          deviceStore.has() ? statusMessageKey(current) : 'statusNotConnected',
         ),
       getMenuLabels: () => ({
         open: translate(currentLanguage(), 'trayOpen'),
         testPage: translate(currentLanguage(), 'trayTestPage'),
         quit: translate(currentLanguage(), 'trayQuit'),
       }),
-      canPrintTestPage: () => deviceStore.load() !== null,
+      canPrintTestPage: () => deviceStore.has(),
       printTestPage: () => void printTestPage(),
       activate: () => showMainWindow(),
       quit: () => app.quit(),
@@ -204,8 +204,8 @@ function start(): void {
       writeSettings(settingsFile, { ...settings, autoStartConfigured: true })
     }
     showMainWindow(process.argv.includes(HIDDEN_ARG))
-    void deviceTokenManager.start().then((outcome) => {
-      if (outcome.ok || deviceStore.load()) connection.start()
+    void deviceTokenManager.start().then(async (outcome) => {
+      if (outcome.ok || (await deviceStore.load())) connection.start()
     })
   })
 }

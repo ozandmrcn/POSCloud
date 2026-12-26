@@ -9,15 +9,37 @@ export interface DeviceCredentials {
 export class DeviceStore {
   constructor(private readonly filePath: string) {}
 
-  save(creds: DeviceCredentials): void {
+  async save(creds: DeviceCredentials): Promise<void> {
+    const encrypted = await safeStorage.encryptStringAsync(creds.deviceSecret)
     const payload = JSON.stringify({
       deviceId: creds.deviceId,
-      secret: safeStorage.encryptString(creds.deviceSecret).toString('base64'),
+      secret: encrypted.toString('base64'),
     })
     writeFileSync(this.filePath, payload, 'utf8')
   }
 
-  load(): DeviceCredentials | null {
+  /** True when a credential is stored; it is not decrypted here. */
+  has(): boolean {
+    return this.read() !== null
+  }
+
+  async load(): Promise<DeviceCredentials | null> {
+    const stored = this.read()
+    if (!stored) return null
+    try {
+      const { result, shouldReEncrypt } = await safeStorage.decryptStringAsync(
+        Buffer.from(stored.secret, 'base64'),
+      )
+      const credentials = { deviceId: stored.deviceId, deviceSecret: result }
+      // Windows may rotate its key; the secret is then written again with the new one.
+      if (shouldReEncrypt) await this.save(credentials)
+      return credentials
+    } catch {
+      return null
+    }
+  }
+
+  private read(): { deviceId: string; secret: string } | null {
     if (!existsSync(this.filePath)) return null
     try {
       const raw = JSON.parse(readFileSync(this.filePath, 'utf8')) as {
@@ -25,8 +47,7 @@ export class DeviceStore {
         secret?: unknown
       }
       if (typeof raw.deviceId !== 'string' || typeof raw.secret !== 'string') return null
-      const secret = safeStorage.decryptString(Buffer.from(raw.secret, 'base64'))
-      return { deviceId: raw.deviceId, deviceSecret: secret }
+      return { deviceId: raw.deviceId, secret: raw.secret }
     } catch {
       return null
     }

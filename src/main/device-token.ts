@@ -119,7 +119,7 @@ export class DeviceTokenManager {
   }
 
   private async exchange(): Promise<DeviceTokenOutcome> {
-    const credentials = this.options.deviceStore.load()
+    const credentials = await this.options.deviceStore.load()
     if (!credentials) {
       this.clearTimer()
       return { ok: false, error: 'no_device' }

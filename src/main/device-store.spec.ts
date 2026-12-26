@@ -1,10 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const encryptString = vi.hoisted(() =>
-  vi.fn((value: string) => Buffer.from(`ENCRYPTED:${value}`, 'utf8')),
+  vi.fn((value: string) => Promise.resolve(Buffer.from(`ENCRYPTED:${value}`, 'utf8'))),
 )
 const decryptString = vi.hoisted(() =>
-  vi.fn((value: Buffer) => value.toString('utf8').replace(/^ENCRYPTED:/, '')),
+  vi.fn((value: Buffer) =>
+    Promise.resolve({
+      result: value.toString('utf8').replace(/^ENCRYPTED:/, ''),
+      shouldReEncrypt: false,
+    }),
+  ),
 )
 const fsState = vi.hoisted(() => ({
   writeFileSync: vi.fn(),
@@ -14,7 +19,7 @@ const fsState = vi.hoisted(() => ({
 }))
 
 vi.mock('electron', () => ({
-  safeStorage: { encryptString, decryptString },
+  safeStorage: { encryptStringAsync: encryptString, decryptStringAsync: decryptString },
 }))
 
 vi.mock('node:fs', () => fsState)
@@ -32,10 +37,10 @@ describe('DeviceStore', () => {
     vi.clearAllMocks()
   })
 
-  it('saves the secret only through safeStorage and never writes it in plain text', () => {
+  it('saves the secret only through safeStorage and never writes it in plain text', async () => {
     const store = new DeviceStore(filePath)
 
-    store.save(credentials)
+    await store.save(credentials)
 
     expect(encryptString).toHaveBeenCalledTimes(1)
     expect(encryptString).toHaveBeenCalledWith(credentials.deviceSecret)
@@ -58,11 +63,11 @@ describe('DeviceStore', () => {
     expect(parsed.secret).not.toContain(credentials.deviceSecret)
   })
 
-  it('loads by decrypting the stored secret and returns null for missing or invalid files', () => {
+  it('loads by decrypting the stored secret and returns null for missing or invalid files', async () => {
     const store = new DeviceStore(filePath)
 
     fsState.existsSync.mockReturnValue(false)
-    expect(store.load()).toBeNull()
+    expect(await store.load()).toBeNull()
 
     fsState.existsSync.mockReturnValue(true)
     fsState.readFileSync.mockReturnValue(
@@ -71,27 +76,25 @@ describe('DeviceStore', () => {
         secret: Buffer.from(`ENCRYPTED:${credentials.deviceSecret}`, 'utf8').toString('base64'),
       }),
     )
-    expect(store.load()).toEqual(credentials)
+    expect(await store.load()).toEqual(credentials)
     expect(decryptString).toHaveBeenCalledTimes(1)
 
     fsState.readFileSync.mockReturnValue('not-json')
-    expect(store.load()).toBeNull()
+    expect(await store.load()).toBeNull()
 
     fsState.readFileSync.mockReturnValue(JSON.stringify({ deviceId: credentials.deviceId }))
-    expect(store.load()).toBeNull()
+    expect(await store.load()).toBeNull()
   })
 
-  it('returns null when decryption fails instead of exposing broken data', () => {
+  it('returns null when decryption fails instead of exposing broken data', async () => {
     const store = new DeviceStore(filePath)
     fsState.existsSync.mockReturnValue(true)
     fsState.readFileSync.mockReturnValue(
       JSON.stringify({ deviceId: credentials.deviceId, secret: 'bm90LXZhbGlk' }),
     )
-    decryptString.mockImplementationOnce(() => {
-      throw new Error('decrypt failed')
-    })
+    decryptString.mockRejectedValueOnce(new Error('decrypt failed'))
 
-    expect(store.load()).toBeNull()
+    expect(await store.load()).toBeNull()
   })
 
   it('clears the stored file only when it exists', () => {
