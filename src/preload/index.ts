@@ -26,6 +26,15 @@ const api: PosCloudApi = {
     return () => ipcRenderer.removeListener(channel, callback)
   },
   changeBusiness: () => invoke('device:changeBusiness'),
+  getDeviceInfo: () => invoke('device:getInfo'),
+  getAutoSend: () => invoke('settings:getAutoSend'),
+  setAutoSend: (enabled) => invoke('settings:setAutoSend', enabled),
+  getStartWithWindows: () => invoke('settings:getStartWithWindows'),
+  setStartWithWindows: (enabled) => invoke('settings:setStartWithWindows', enabled),
+  isTutorialSeen: () => invoke('tutorial:isSeen'),
+  markTutorialSeen: () => invoke('tutorial:markSeen'),
+  checkForUpdates: () => invoke('update:check'),
+  restartToUpdate: () => invoke('update:restart'),
   getRecentPrints: () => invoke('prints:getRecent'),
   onRecentPrintsChanged: (listener) => {
     const channel: IpcEventChannel = 'prints:changed'

@@ -320,3 +320,53 @@ export async function readErrorCode(response: Response): Promise<string | null> 
     typeof error === 'object' && error !== null ? (error as Record<string, unknown>) : record
   return typeof source.code === 'string' ? source.code : null
 }
+
+export type PrintSettingsOutcome = { ok: true; enabled: boolean } | { ok: false }
+
+/** Reads the business's auto-send setting, or changes it when `enabled` is given. */
+export async function printSettings(
+  deps: ApiClientDeps,
+  accessToken: string,
+  enabled?: boolean,
+): Promise<PrintSettingsOutcome> {
+  const fetchFn = deps.fetchFn ?? fetch
+  const url = `${normalizeBaseUrl(deps.baseUrl)}/v1/print-settings`
+  const headers: Record<string, string> = { Authorization: `Bearer ${accessToken}` }
+  const init: RequestInit =
+    enabled === undefined
+      ? { method: 'GET', headers }
+      : {
+          method: 'PATCH',
+          headers: { ...headers, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ autoSendToKitchen: enabled }),
+        }
+  try {
+    const response = await fetchFn(url, init)
+    if (!response.ok) return { ok: false }
+    const data = (await response.json()) as { autoSendToKitchen?: unknown }
+    return typeof data.autoSendToKitchen === 'boolean'
+      ? { ok: true, enabled: data.autoSendToKitchen }
+      : { ok: false }
+  } catch {
+    return { ok: false }
+  }
+}
+
+/** This PC's name and the business it prints for. */
+export async function getDeviceMe(
+  deps: ApiClientDeps,
+  accessToken: string,
+): Promise<{ name: string; businessName: string } | null> {
+  const fetchFn = deps.fetchFn ?? fetch
+  const url = `${normalizeBaseUrl(deps.baseUrl)}/v1/print-devices/me`
+  try {
+    const response = await fetchFn(url, { headers: { Authorization: `Bearer ${accessToken}` } })
+    if (!response.ok) return null
+    const data = (await response.json()) as { name?: unknown; businessName?: unknown }
+    return typeof data.name === 'string' && typeof data.businessName === 'string'
+      ? { name: data.name, businessName: data.businessName }
+      : null
+  } catch {
+    return null
+  }
+}

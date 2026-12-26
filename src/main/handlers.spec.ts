@@ -181,3 +181,35 @@ describe('status:get handler', () => {
     expect(handlers['status:get'].run()).toBe('printer_not_found')
   })
 })
+
+describe('settings handlers', () => {
+  it('toggles start with Windows', async () => {
+    let enabled = false
+    const handlers = createHandlers({
+      version: '1.0.0',
+      systemLocale: 'en',
+      settingsFile: 'unused.json',
+      apiUrl: 'https://api.example.test',
+      sessionStore: makeSession(),
+      deviceStore: makeStore(null) as never,
+      deviceTokenManager: makeTokenManager(validToken) as never,
+      status: new ConnectionStatusService(),
+      autoStart: {
+        get: () => enabled,
+        set: (next) => {
+          enabled = next
+        },
+      },
+    })
+
+    expect(await handlers['settings:setStartWithWindows'].run(true)).toBe(true)
+    expect(handlers['settings:getStartWithWindows'].run()).toBe(true)
+  })
+
+  it('reports a failed auto-send change', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
+    const handlers = makeHandlers(makeStore(null), makeSession(), makeTokenManager(validToken))
+
+    expect(await handlers['settings:setAutoSend'].run(true)).toEqual({ ok: false })
+  })
+})

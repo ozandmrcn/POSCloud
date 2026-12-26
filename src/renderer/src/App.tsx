@@ -6,6 +6,7 @@ import { BusinessPicker } from './screens/BusinessPicker'
 import { Home } from './screens/Home'
 import { Settings } from './screens/Settings'
 import { SignIn } from './screens/SignIn'
+import { Tutorial } from './screens/Tutorial'
 
 export function App() {
   const [screen, setScreen] = useState<'signIn' | 'businessPicker' | 'home' | 'settings'>('signIn')
@@ -60,6 +61,19 @@ export function App() {
     }
   }, [])
 
+  const [tutorial, setTutorial] = useState(false)
+  const [businessName, setBusinessName] = useState<string>()
+
+  useEffect(() => {
+    void window.posCloud.isTutorialSeen().then((seen) => setTutorial(!seen))
+  }, [])
+
+  // Asked again after each pairing and reconnect, when the service can answer.
+  useEffect(() => {
+    if (screen !== 'home' || status !== 'connected') return
+    void window.posCloud.getDeviceInfo().then((info) => setBusinessName(info?.businessName))
+  }, [screen, status])
+
   // Screen readers and uppercase rules (i and İ) follow this attribute.
   useEffect(() => {
     if (language) document.documentElement.lang = language
@@ -69,7 +83,15 @@ export function App() {
 
   return (
     <main className="flex min-h-screen flex-col gap-4 p-4">
-      {screen === 'signIn' ? (
+      {tutorial ? (
+        <Tutorial
+          language={language}
+          onDone={() => {
+            setTutorial(false)
+            void window.posCloud.markTutorialSeen()
+          }}
+        />
+      ) : screen === 'signIn' ? (
         <SignIn
           language={language}
           notice={revoked ? 'deviceRevoked' : undefined}
@@ -90,6 +112,7 @@ export function App() {
           language={language}
           status={status}
           prints={prints}
+          businessName={businessName}
           onOpenSettings={() => setScreen('settings')}
         />
       ) : (
@@ -103,6 +126,10 @@ export function App() {
             setScreen('signIn')
           }}
           onBack={() => setScreen('home')}
+          onShowTutorial={() => {
+            setScreen('home')
+            setTutorial(true)
+          }}
         />
       )}
     </main>

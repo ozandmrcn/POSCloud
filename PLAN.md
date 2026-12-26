@@ -103,25 +103,25 @@ Screens (the whole app):
 
 ## Phase 5: Settings and auto-send
 
-- [ ] 5.1 "Send orders to the kitchen automatically" switch (backend 21.7), off by default, with one line
+- [x] 5.1 "Send orders to the kitchen automatically" switch (backend 21.7), off by default, with one line
   that explains it: "New orders print in the kitchen without pressing Send".
-- [ ] 5.2 "Start with Windows" (on by default after installing): starts hidden in the tray.
-- [ ] 5.3 Language, PC name, version, "Check for updates", "Change business".
-- [ ] 5.4 Tests: settings persistence, auto-start toggle calls, auto-send switch error handling.
+- [x] 5.2 "Start with Windows" (on by default after installing): starts hidden in the tray.
+- [x] 5.3 Language, PC name, version, "Check for updates", "Change business".
+- [x] 5.4 Tests: settings persistence, auto-start toggle calls, auto-send switch error handling.
 
 ## Phase 6: First-run tutorial
 
-- [ ] 6.1 Three or four steps with a picture each: "Sign in with the owner account", "Pick your business",
+- [x] 6.1 Three or four steps with a picture each: "Sign in with the owner account", "Pick your business",
   "Choose what this PC prints", "That is it: keep the app running, it waits in the tray". "Skip" on every
   step, "Show the tutorial again" in Settings.
-- [ ] 6.2 Tests: shown once, skip, reopen from Settings.
+- [x] 6.2 Tests: shown once, skip, reopen from Settings.
 
 ## Phase 7: Installer, auto-start and updates
 
 - [ ] 7.1 electron-builder NSIS installer: per-user install without admin rights, Start menu and desktop
   shortcut, Turkish and English installer text, app icon, uninstaller that removes the auto-start entry.
-- [ ] 7.2 Auto-start registered on first run (`app.setLoginItemSettings`), launched hidden.
-- [ ] 7.3 Updates with electron-updater from this repo's GitHub Releases: check on start and every 6
+- [x] 7.2 Auto-start registered on first run (`app.setLoginItemSettings`), launched hidden.
+- [x] 7.3 Updates with electron-updater from this repo's GitHub Releases: check on start and every 6
   hours, download in the background, install on the next quit or after "Restart to update".
 - [ ] 7.4 (human, postponed) Code signing certificate. Owner decision (2026-12-24): release unsigned for now.
   Without it Windows SmartScreen warns on first install; the

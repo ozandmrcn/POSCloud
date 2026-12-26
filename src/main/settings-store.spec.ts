@@ -31,3 +31,13 @@ describe('settings store', () => {
     expect(readSettings(file)).toEqual({})
   })
 })
+
+describe('one-time flags', () => {
+  it('keeps the tutorial and auto-start flags', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'pos-cloud-'))
+    const path = join(folder, 'settings.json')
+    writeSettings(path, { tutorialSeen: true, autoStartConfigured: true })
+    expect(readSettings(path)).toEqual({ tutorialSeen: true, autoStartConfigured: true })
+    rmSync(folder, { recursive: true, force: true })
+  })
+})

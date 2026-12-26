@@ -4,14 +4,21 @@ import { isLanguage, type Language } from '../shared/i18n'
 /** Plain preferences only. Credentials never go in this file. */
 export interface Settings {
   language?: Language
+  tutorialSeen?: boolean
+  /** Set after "Start with Windows" got its default, so the user's choice is not overridden. */
+  autoStartConfigured?: boolean
 }
 
 export function readSettings(path: string): Settings {
   try {
     const data: unknown = JSON.parse(readFileSync(path, 'utf8'))
     if (typeof data !== 'object' || data === null) return {}
-    const { language } = data as Record<string, unknown>
-    return isLanguage(language) ? { language } : {}
+    const { language, tutorialSeen, autoStartConfigured } = data as Record<string, unknown>
+    return {
+      ...(isLanguage(language) ? { language } : {}),
+      ...(tutorialSeen === true ? { tutorialSeen } : {}),
+      ...(autoStartConfigured === true ? { autoStartConfigured } : {}),
+    }
   } catch {
     // Missing or damaged file: start with the defaults.
     return {}

@@ -8,3 +8,8 @@ files:
   - package.json
 win:
   target: nsis
+# Updates are read from this repository's GitHub Releases.
+publish:
+  provider: github
+  owner: ozandmrcn
+  repo: POSCloud

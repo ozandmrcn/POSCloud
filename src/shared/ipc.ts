@@ -39,7 +39,25 @@ export interface RecentPrint {
   at: string
 }
 
+export interface DeviceInfo {
+  name: string
+  businessName: string
+}
+
+export type AutoSendResult = { ok: true; enabled: boolean } | { ok: false }
+
+export type UpdateState = 'up_to_date' | 'downloading' | 'ready' | 'unavailable'
+
 export interface IpcContract {
+  'device:getInfo': { args: []; result: DeviceInfo | null }
+  'settings:getAutoSend': { args: []; result: AutoSendResult }
+  'settings:setAutoSend': { args: [boolean]; result: AutoSendResult }
+  'settings:getStartWithWindows': { args: []; result: boolean }
+  'settings:setStartWithWindows': { args: [boolean]; result: boolean }
+  'tutorial:isSeen': { args: []; result: boolean }
+  'tutorial:markSeen': { args: []; result: boolean }
+  'update:check': { args: []; result: UpdateState }
+  'update:restart': { args: []; result: boolean }
   'prints:getRecent': { args: []; result: RecentPrint[] }
   'app:getInfo': { args: []; result: AppInfo }
   'settings:getLanguage': { args: []; result: Language }
@@ -79,5 +97,14 @@ export interface PosCloudApi {
   changeBusiness: () => Promise<ChangeBusinessResult>
   onDeviceRevoked: (listener: () => void) => () => void
   getRecentPrints: () => Promise<RecentPrint[]>
+  getDeviceInfo: () => Promise<DeviceInfo | null>
+  getAutoSend: () => Promise<AutoSendResult>
+  setAutoSend: (enabled: boolean) => Promise<AutoSendResult>
+  getStartWithWindows: () => Promise<boolean>
+  setStartWithWindows: (enabled: boolean) => Promise<boolean>
+  isTutorialSeen: () => Promise<boolean>
+  markTutorialSeen: () => Promise<boolean>
+  checkForUpdates: () => Promise<UpdateState>
+  restartToUpdate: () => Promise<boolean>
   onRecentPrintsChanged: (listener: () => void) => () => void
 }

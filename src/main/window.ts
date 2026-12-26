@@ -11,7 +11,7 @@ export function appUrl(): string {
   return pathToFileURL(indexHtml).href
 }
 
-export function createMainWindow(): BrowserWindow {
+export function createMainWindow(hidden = false): BrowserWindow {
   const window = new BrowserWindow({
     title: 'POS Cloud',
     width: 420,
@@ -34,7 +34,9 @@ export function createMainWindow(): BrowserWindow {
     },
   })
   if (app.isPackaged) window.removeMenu()
-  window.once('ready-to-show', () => window.show())
+  window.once('ready-to-show', () => {
+    if (!hidden) window.show()
+  })
 
   void window.loadURL(appUrl())
   return window

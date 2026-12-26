@@ -15,10 +15,11 @@ interface HomeProps {
   language: Language
   status: ConnectionStatus
   prints?: RecentPrint[]
+  businessName?: string
   onOpenSettings: () => void
 }
 
-export function Home({ language, status, prints = [], onOpenSettings }: HomeProps) {
+export function Home({ language, status, prints = [], businessName, onOpenSettings }: HomeProps) {
   return (
     <>
       <header className="flex items-center justify-between">
@@ -31,7 +32,11 @@ export function Home({ language, status, prints = [], onOpenSettings }: HomeProp
       <Card>
         <StatusPill
           tone={STATUS_TONES[status]}
-          label={translate(language, statusMessageKey(status))}
+          label={
+            status === 'connected' && businessName
+              ? translate(language, 'connectedTo', { business: businessName })
+              : translate(language, statusMessageKey(status))
+          }
         />
       </Card>
       <RecentPrints language={language} prints={prints} />

@@ -5,10 +5,14 @@ import {
   pairPrintDevice,
   revokeSelfPrintDevice,
   switchBusiness,
+  getDeviceMe,
+  printSettings,
 } from './api-client'
 import type { RecentPrint } from '../shared/ipc'
 import type { IpcHandlers } from './ipc'
-import { isLoginInput, isUuid, noArgs, singleArg } from './ipc-validation'
+import type { AutoStart } from './auto-start'
+import type { Updater } from './updater'
+import { isBoolean, isLoginInput, isUuid, noArgs, singleArg } from './ipc-validation'
 import type { MemorySessionStore } from './session-store'
 import { readSettings, writeSettings } from './settings-store'
 import type { TrayController } from './tray'
@@ -33,6 +37,8 @@ export interface HandlerContext {
   status: ConnectionStatusService
   tray?: TrayController
   recentPrints?: () => RecentPrint[]
+  autoStart?: AutoStart
+  updater?: Updater
 }
 
 export function createHandlers({
@@ -47,8 +53,52 @@ export function createHandlers({
   status,
   tray,
   recentPrints = () => [],
+  autoStart,
+  updater,
 }: HandlerContext): IpcHandlers {
+  const autoSend = async (enabled?: boolean) => {
+    const token = await deviceTokenManager.getToken()
+    if (!token.ok) return { ok: false as const }
+    return printSettings({ baseUrl: apiUrl }, token.token.accessToken, enabled)
+  }
+
   return {
+    'device:getInfo': {
+      parse: noArgs,
+      run: async () => {
+        const token = await deviceTokenManager.getToken()
+        return token.ok ? getDeviceMe({ baseUrl: apiUrl }, token.token.accessToken) : null
+      },
+    },
+    'settings:getAutoSend': { parse: noArgs, run: () => autoSend() },
+    'settings:setAutoSend': { parse: singleArg(isBoolean), run: (enabled) => autoSend(enabled) },
+    'settings:getStartWithWindows': { parse: noArgs, run: () => autoStart?.get() ?? false },
+    'settings:setStartWithWindows': {
+      parse: singleArg(isBoolean),
+      run: (enabled) => {
+        autoStart?.set(enabled)
+        return autoStart?.get() ?? false
+      },
+    },
+    'tutorial:isSeen': {
+      parse: noArgs,
+      run: () => readSettings(settingsFile).tutorialSeen === true,
+    },
+    'tutorial:markSeen': {
+      parse: noArgs,
+      run: () => {
+        writeSettings(settingsFile, { ...readSettings(settingsFile), tutorialSeen: true })
+        return true
+      },
+    },
+    'update:check': { parse: noArgs, run: () => updater?.check() ?? 'unavailable' },
+    'update:restart': {
+      parse: noArgs,
+      run: () => {
+        updater?.restart()
+        return true
+      },
+    },
     'app:getInfo': { parse: noArgs, run: () => ({ version }) },
     'settings:getLanguage': {
       parse: noArgs,

@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import { app, BrowserWindow, ipcMain } from 'electron'
 import { statusMessageKey } from '../shared/connection-status'
 import { resolveLanguage, translate } from '../shared/i18n'
+import { HIDDEN_ARG, windowsAutoStart } from './auto-start'
 import { apiUrl } from './config'
 import { ConnectionStatusService } from './connection-status'
 import { createHandlers } from './handlers'
@@ -13,21 +14,22 @@ import { printHtml } from './printing/print-html'
 import { PrintQueue } from './printing/print-queue'
 import { filePrintStore } from './printing/print-store'
 import { renderJobHtml } from './printing/templates'
-import { readSettings } from './settings-store'
+import { readSettings, writeSettings } from './settings-store'
 import { DeviceStore } from './device-store'
 import { DeviceTokenManager } from './device-token'
 import { PrintersController } from './printers'
 import { reportPrintResult, requestTestPrint } from './print-jobs-api'
 import { RealtimeClient } from './realtime-client'
 import { TrayController } from './tray'
+import { createUpdater } from './updater'
 import { appUrl, createMainWindow } from './window'
 
 let mainWindow: BrowserWindow | null = null
 let quitting = false
 
-function showMainWindow(): void {
+function showMainWindow(hidden = false): void {
   if (!mainWindow) {
-    mainWindow = createMainWindow()
+    mainWindow = createMainWindow(hidden)
     // Closing the window keeps printing: the app stays in the tray until "Quit".
     mainWindow.on('close', (event) => {
       if (quitting) return
@@ -46,6 +48,8 @@ function showMainWindow(): void {
 
 function start(): void {
   app.enableSandbox()
+  // Also the name of the Windows start entry; the uninstaller removes it.
+  app.setAppUserModelId('com.poscloud.desktop')
   hardenApp()
   app.on('second-instance', () => {
     if (app.isReady()) showMainWindow()
@@ -80,7 +84,7 @@ function start(): void {
       }),
       canPrintTestPage: () => deviceStore.load() !== null,
       printTestPage: () => void printTestPage(),
-      activate: showMainWindow,
+      activate: () => showMainWindow(),
       quit: () => app.quit(),
     })
     tray.show()
@@ -182,6 +186,8 @@ function start(): void {
       realtime: connection,
       status,
       tray,
+      autoStart: windowsAutoStart,
+      updater: createUpdater(),
       recentPrints: () =>
         (queue?.recent(10) ?? []).map(({ id, station, status: result, at }) => ({
           id,
@@ -191,7 +197,13 @@ function start(): void {
         })),
     })
     registerIpc(ipcMain, handlers, appUrl())
-    showMainWindow()
+    // On by default after installing (plan 5.2, 7.2); later only the user changes it.
+    const settings = readSettings(settingsFile)
+    if (app.isPackaged && !settings.autoStartConfigured) {
+      windowsAutoStart.set(true)
+      writeSettings(settingsFile, { ...settings, autoStartConfigured: true })
+    }
+    showMainWindow(process.argv.includes(HIDDEN_ARG))
     void deviceTokenManager.start().then((outcome) => {
       if (outcome.ok || deviceStore.load()) connection.start()
     })

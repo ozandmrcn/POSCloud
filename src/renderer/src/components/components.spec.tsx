@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { Home } from '../screens/Home'
 import { SignIn } from '../screens/SignIn'
+import { Tutorial } from '../screens/Tutorial'
 import { StatusPill } from './StatusPill'
 import { Switch } from './Switch'
 
@@ -59,5 +60,14 @@ describe('recent prints', () => {
     )
     expect(html).toContain('Bar')
     expect(html).toContain('Not printed')
+  })
+})
+
+describe('Tutorial', () => {
+  it('starts at the first step and can be skipped', () => {
+    const html = renderToStaticMarkup(<Tutorial language="en" onDone={() => {}} />)
+    expect(html).toContain('Sign in with the owner account')
+    expect(html).toContain('1 / 4')
+    expect(html).toContain('Skip')
   })
 })
