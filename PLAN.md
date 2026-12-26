@@ -90,7 +90,7 @@ Screens (the whole app):
   queued or printed is ignored.
 - [ ] 4.2 One queue per printer: jobs print one after another, oldest first. Many jobs at once (a busy
   Friday night) never block the UI and never get lost when the app restarts: the queue is saved on disk.
-- [ ] 4.3 Templates: kitchen ticket (large item names, quantity, notes, table, waiter, time, "LATE" line
+- [x] 4.3 Templates: kitchen ticket (large item names, quantity, notes, table, waiter, time, "LATE" line
   for late jobs), bill summary and payment slip (lines, discounts, VAT breakdown, totals, footer, the
   no-fiscal-value wording exactly as sent), test page. 58 and 80 mm layouts. Rendered as HTML in a hidden
   window and printed silently to the chosen printer.
