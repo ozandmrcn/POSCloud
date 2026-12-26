@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react'
 import type { ConnectionStatus } from '../../shared/connection-status'
 import type { Language } from '../../shared/i18n'
-import type { BusinessSummary, RecentPrint } from '../../shared/ipc'
+import type { BusinessSummary, RecentPrint, Station, StationsResult } from '../../shared/ipc'
 import { BusinessPicker } from './screens/BusinessPicker'
 import { Home } from './screens/Home'
+import { StationScreen } from './screens/Station'
 import { Settings } from './screens/Settings'
 import { SignIn } from './screens/SignIn'
 import { Tutorial } from './screens/Tutorial'
 
 export function App() {
-  const [screen, setScreen] = useState<'signIn' | 'businessPicker' | 'home' | 'settings'>('signIn')
+  const [screen, setScreen] = useState<
+    'signIn' | 'businessPicker' | 'home' | 'station' | 'settings'
+  >('signIn')
   const [language, setLanguage] = useState<Language | null>(null)
   const [version, setVersion] = useState('')
   const [businesses, setBusinesses] = useState<BusinessSummary[]>([])
@@ -74,6 +77,21 @@ export function App() {
     void window.posCloud.getDeviceInfo().then((info) => setBusinessName(info?.businessName))
   }, [screen, status])
 
+  const [stations, setStations] = useState<StationsResult | null>(null)
+  const [station, setStation] = useState<Station | null>(null)
+
+  // Read again on every return to Home: the web can change them at any time.
+  useEffect(() => {
+    if (screen !== 'home') return
+    let alive = true
+    void window.posCloud.getStations().then((next) => {
+      if (alive) setStations(next)
+    })
+    return () => {
+      alive = false
+    }
+  }, [screen, status])
+
   // Screen readers and uppercase rules (i and İ) follow this attribute.
   useEffect(() => {
     if (language) document.documentElement.lang = language
@@ -113,14 +131,22 @@ export function App() {
           status={status}
           prints={prints}
           businessName={businessName}
+          stations={stations}
+          onOpenStation={(next) => {
+            setStation(next)
+            setScreen('station')
+          }}
           onOpenSettings={() => setScreen('settings')}
         />
+      ) : screen === 'station' && station ? (
+        <StationScreen language={language} station={station} onBack={() => setScreen('home')} />
       ) : (
         <Settings
           language={language}
           version={version}
           onLanguageChange={(next) => void window.posCloud.setLanguage(next).then(setLanguage)}
           onChangeBusiness={() => {
+            setStations(null)
             setRevoked(false)
             setBusinesses([])
             setScreen('signIn')

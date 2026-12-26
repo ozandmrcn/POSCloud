@@ -5,10 +5,11 @@ import {
   type ConnectionStatus,
 } from '../../../shared/connection-status'
 import { translate, type Language } from '../../../shared/i18n'
-import type { RecentPrint } from '../../../shared/ipc'
+import type { RecentPrint, Station, StationsResult } from '../../../shared/ipc'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { RecentPrints } from '../components/RecentPrints'
+import { StationList } from '../components/StationList'
 import { StatusPill } from '../components/StatusPill'
 
 interface HomeProps {
@@ -16,10 +17,20 @@ interface HomeProps {
   status: ConnectionStatus
   prints?: RecentPrint[]
   businessName?: string
+  stations?: StationsResult | null
+  onOpenStation?: (station: Station) => void
   onOpenSettings: () => void
 }
 
-export function Home({ language, status, prints = [], businessName, onOpenSettings }: HomeProps) {
+export function Home({
+  language,
+  status,
+  prints = [],
+  businessName,
+  onOpenSettings,
+  stations = null,
+  onOpenStation = () => {},
+}: HomeProps) {
   return (
     <>
       <header className="flex items-center justify-between">
@@ -39,6 +50,7 @@ export function Home({ language, status, prints = [], businessName, onOpenSettin
           }
         />
       </Card>
+      <StationList language={language} result={stations} onOpen={onOpenStation} />
       <RecentPrints language={language} prints={prints} />
     </>
   )

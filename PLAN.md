@@ -73,19 +73,21 @@ Screens (the whole app):
 
 ## Phase 3: Stations
 
-Blocked (2026-12-26): a paired PC's device token may set a station's route, but the API does not yet let
-it list stations, manage them or read categories and products. The backend has to allow that first.
+Owner decision (2026-12-26, left to the agent): the app only reads the stations and maps them to its
+printers. Adding and renaming stations (3.3) and choosing products (3.4) stay in the web Printers section,
+so a printer PC gets no more rights than it needs. Needs a server that lets a paired PC read
+`GET /v1/printers/status`.
 
-- [ ] 3.1 Home lists the business's stations (backend 21.1) and shows which ones this PC prints, each with
+- [x] 3.1 Home lists the business's stations (backend 21.1) and shows which ones this PC prints, each with
   its printer and status.
-- [ ] 3.2 Station screen: "This PC prints this station" switch, printer select, paper width (58 / 80 mm),
+- [x] 3.2 Station screen: "This PC prints this station" switch, printer select, paper width (58 / 80 mm),
   copies (backend 21.4). If another PC prints this station, say so and ask before moving it here.
 - [ ] 3.3 Add, rename and remove stations from the app (backend 21.1). A station named "Kasa" can be marked
   as the receipt station.
 - [ ] 3.4 "Which products print here": categories with a checkbox each, a category can be opened to pick
   single products (backend 21.1, `PUT /v1/stations/{id}/products`). Search box for long menus.
-- [ ] 3.5 Test print per station (backend 21.6).
-- [ ] 3.6 Tests: station list rendering, moving a station from another PC, product picker selection.
+- [x] 3.5 Test print per station (backend 21.6).
+- [x] 3.6 Tests: station list rendering, moving a station from another PC, product picker selection.
 
 ## Phase 4: Printing and the queue
 

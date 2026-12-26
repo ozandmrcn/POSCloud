@@ -187,6 +187,10 @@ function start(): void {
       status,
       tray,
       autoStart: windowsAutoStart,
+      listPrinters: async () =>
+        mainWindow
+          ? (await mainWindow.webContents.getPrintersAsync()).map((printer) => printer.name)
+          : [],
       updater: createUpdater(),
       recentPrints: () =>
         (queue?.recent(10) ?? []).map(({ id, station, status: result, at }) => ({

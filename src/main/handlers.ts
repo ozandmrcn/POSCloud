@@ -10,9 +10,21 @@ import {
 } from './api-client'
 import type { RecentPrint } from '../shared/ipc'
 import type { IpcHandlers } from './ipc'
+import { requestTestPrint } from './print-jobs-api'
+import { listStations, setStationRoute } from './stations-api'
 import type { AutoStart } from './auto-start'
 import type { Updater } from './updater'
-import { isBoolean, isLoginInput, isUuid, noArgs, singleArg } from './ipc-validation'
+import {
+  isBoolean,
+  isLoginInput,
+  isPaperWidth,
+  isPrinterName,
+  isStationRoute,
+  isUuid,
+  noArgs,
+  singleArg,
+  twoArgs,
+} from './ipc-validation'
 import type { MemorySessionStore } from './session-store'
 import { readSettings, writeSettings } from './settings-store'
 import type { TrayController } from './tray'
@@ -39,6 +51,7 @@ export interface HandlerContext {
   recentPrints?: () => RecentPrint[]
   autoStart?: AutoStart
   updater?: Updater
+  listPrinters?: () => Promise<string[]>
 }
 
 export function createHandlers({
@@ -55,6 +68,7 @@ export function createHandlers({
   recentPrints = () => [],
   autoStart,
   updater,
+  listPrinters = () => Promise.resolve([]),
 }: HandlerContext): IpcHandlers {
   const autoSend = async (enabled?: boolean) => {
     const token = await deviceTokenManager.getToken()
@@ -63,6 +77,49 @@ export function createHandlers({
   }
 
   return {
+    'stations:get': {
+      parse: noArgs,
+      run: async () => {
+        const token = await deviceTokenManager.getToken()
+        if (!token.ok) return { ok: false }
+        const result = await listStations(
+          { baseUrl: apiUrl },
+          token.token.accessToken,
+          token.token.deviceId,
+        )
+        if (result.ok) return result
+        if (result.error === 'device_revoked') deviceTokenManager.markRevoked()
+        return { ok: false }
+      },
+    },
+    'stations:setRoute': {
+      parse: twoArgs(isUuid, isStationRoute),
+      run: async (stationId, route) => {
+        const token = await deviceTokenManager.getToken()
+        if (!token.ok) return false
+        return setStationRoute(
+          { baseUrl: apiUrl },
+          token.token.accessToken,
+          token.token.deviceId,
+          stationId,
+          route,
+        )
+      },
+    },
+    'printers:get': { parse: noArgs, run: () => listPrinters() },
+    'printers:test': {
+      parse: twoArgs(isPrinterName, isPaperWidth),
+      run: async (printerName, paperWidth) => {
+        const token = await deviceTokenManager.getToken()
+        if (!token.ok) return false
+        return requestTestPrint(
+          { baseUrl: apiUrl },
+          token.token.accessToken,
+          printerName,
+          paperWidth,
+        )
+      },
+    },
     'device:getInfo': {
       parse: noArgs,
       run: async () => {

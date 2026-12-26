@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { Home } from '../screens/Home'
 import { SignIn } from '../screens/SignIn'
 import { Tutorial } from '../screens/Tutorial'
+import { StationList } from './StationList'
 import { StatusPill } from './StatusPill'
 import { Switch } from './Switch'
 
@@ -69,5 +70,34 @@ describe('Tutorial', () => {
     expect(html).toContain('Sign in with the owner account')
     expect(html).toContain('1 / 4')
     expect(html).toContain('Skip')
+  })
+})
+
+describe('station list', () => {
+  it('shows the printer, the other PC and the old server hint', () => {
+    const html = renderToStaticMarkup(
+      <StationList
+        language="en"
+        onOpen={() => {}}
+        result={{
+          ok: true,
+          stations: [
+            {
+              id: '1',
+              name: 'Mutfak',
+              isReceiptStation: false,
+              route: { printerName: 'POS-80', paperWidth: 80, copies: 1 },
+              otherPc: null,
+            },
+            { id: '2', name: 'Bar', isReceiptStation: false, route: null, otherPc: 'Bar PC' },
+          ],
+        }}
+      />,
+    )
+    expect(html).toContain('POS-80')
+    expect(html).toContain('Printed by Bar PC')
+    expect(
+      renderToStaticMarkup(<StationList language="en" onOpen={() => {}} result={{ ok: false }} />),
+    ).toContain('cannot be shown')
   })
 })

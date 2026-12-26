@@ -48,7 +48,31 @@ export type AutoSendResult = { ok: true; enabled: boolean } | { ok: false }
 
 export type UpdateState = 'up_to_date' | 'downloading' | 'ready' | 'unavailable'
 
+export type PaperWidth = 58 | 80
+
+export interface StationRoute {
+  printerName: string
+  paperWidth: PaperWidth
+  copies: number
+}
+
+export interface Station {
+  id: string
+  name: string
+  isReceiptStation: boolean
+  /** Set when this PC prints the station. */
+  route: StationRoute | null
+  /** The name of the other PC that prints it. */
+  otherPc: string | null
+}
+
+export type StationsResult = { ok: true; stations: Station[] } | { ok: false }
+
 export interface IpcContract {
+  'stations:get': { args: []; result: StationsResult }
+  'stations:setRoute': { args: [string, StationRoute | null]; result: boolean }
+  'printers:get': { args: []; result: string[] }
+  'printers:test': { args: [string, PaperWidth]; result: boolean }
   'device:getInfo': { args: []; result: DeviceInfo | null }
   'settings:getAutoSend': { args: []; result: AutoSendResult }
   'settings:setAutoSend': { args: [boolean]; result: AutoSendResult }
@@ -97,6 +121,10 @@ export interface PosCloudApi {
   changeBusiness: () => Promise<ChangeBusinessResult>
   onDeviceRevoked: (listener: () => void) => () => void
   getRecentPrints: () => Promise<RecentPrint[]>
+  getStations: () => Promise<StationsResult>
+  setStationRoute: (stationId: string, route: StationRoute | null) => Promise<boolean>
+  getPrinters: () => Promise<string[]>
+  testPrint: (printerName: string, paperWidth: PaperWidth) => Promise<boolean>
   getDeviceInfo: () => Promise<DeviceInfo | null>
   getAutoSend: () => Promise<AutoSendResult>
   setAutoSend: (enabled: boolean) => Promise<AutoSendResult>
