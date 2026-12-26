@@ -147,7 +147,7 @@ describe('DeviceTokenManager', () => {
     const fetchFn = vi
       .fn<typeof fetch>()
       .mockResolvedValueOnce(tokenResponse('device-token-1', 900))
-      .mockRejectedValueOnce(new TypeError('fetch failed'))
+      .mockRejectedValue(new TypeError('fetch failed'))
     const { manager, scheduler, advance } = createManager({ fetchFn })
 
     await manager.start()

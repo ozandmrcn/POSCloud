@@ -151,10 +151,7 @@ export class DeviceTokenManager {
 
   private arm(delayMs: number): void {
     this.clearTimer()
-    this.cancelScheduled = this.schedule(delayMs, () => {
-      this.cancelScheduled = null
-      void this.refresh()
-    })
+    this.cancelScheduled = this.schedule(delayMs, () => void this.refresh())
   }
 
   private clearTimer(): void {
