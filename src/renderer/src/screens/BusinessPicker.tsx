@@ -12,14 +12,18 @@ interface BusinessPickerProps {
 export function BusinessPicker({ language, businesses, onPick }: BusinessPickerProps) {
   const [pairing, setPairing] = useState(false)
   const [error, setError] = useState<MessageKey | null>(null)
+  // Only the server knows the permissions; a refused business is greyed out after the try.
+  const [refused, setRefused] = useState<readonly string[]>([])
 
   async function handlePick(businessId: string) {
     setPairing(true)
     setError(null)
     try {
-      const result = await window.posCloud.pair()
+      const result = await window.posCloud.pair(businessId)
       if (result.ok) {
         onPick(businessId)
+      } else if (result.error === 'forbidden') {
+        setRefused((list) => [...list, businessId])
       } else {
         setError(result.error === 'no_internet' ? 'signInErrorNoInternet' : 'pairError')
       }
@@ -42,7 +46,7 @@ export function BusinessPicker({ language, businesses, onPick }: BusinessPickerP
       ) : null}
       <div className="flex flex-col gap-2">
         {businesses.map((business) => {
-          const allowed = business.role === 'OWNER'
+          const allowed = !refused.includes(business.businessId)
           return (
             <Card key={business.businessId}>
               <button

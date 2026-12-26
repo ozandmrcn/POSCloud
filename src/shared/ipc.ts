@@ -6,7 +6,7 @@ export interface AppInfo {
   version: string
 }
 
-export type BusinessRole = 'OWNER' | 'CASHIER' | 'WAITER'
+export type BusinessRole = 'OWNER' | 'MANAGER' | 'CASHIER' | 'WAITER'
 
 export interface BusinessSummary {
   businessId: string
@@ -37,14 +37,15 @@ export interface IpcContract {
   'settings:getLanguage': { args: []; result: Language }
   'settings:setLanguage': { args: [Language]; result: Language }
   'auth:login': { args: [LoginInput]; result: LoginResult }
-  'auth:pair': { args: []; result: PairDeviceResult }
+  'auth:pair': { args: [string]; result: PairDeviceResult }
   'device:getStatus': { args: []; result: DeviceStatus }
   'status:get': { args: []; result: ConnectionStatus }
   'device:changeBusiness': { args: []; result: ChangeBusinessResult }
 }
 
 export type PairDeviceResult =
-  { ok: true } | { ok: false; error: 'unauthorized' | 'conflict' | 'no_internet' | 'unknown' }
+  | { ok: true }
+  | { ok: false; error: 'unauthorized' | 'forbidden' | 'conflict' | 'no_internet' | 'unknown' }
 
 export type IpcChannel = keyof IpcContract
 
@@ -62,7 +63,7 @@ export interface PosCloudApi {
   getLanguage: () => Promise<Language>
   setLanguage: (language: Language) => Promise<Language>
   login: (input: LoginInput) => Promise<LoginResult>
-  pair: () => Promise<PairDeviceResult>
+  pair: (businessId: string) => Promise<PairDeviceResult>
   getDeviceStatus: () => Promise<DeviceStatus>
   getConnectionStatus: () => Promise<ConnectionStatus>
   onConnectionStatusChanged: (listener: (status: ConnectionStatus) => void) => () => void

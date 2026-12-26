@@ -1,8 +1,13 @@
 import { isLanguage, resolveLanguage } from '../shared/i18n'
 import type { ConnectionStatusService } from './connection-status'
-import { loginWithPassword, pairPrintDevice, revokeSelfPrintDevice } from './api-client'
+import {
+  loginWithPassword,
+  pairPrintDevice,
+  revokeSelfPrintDevice,
+  switchBusiness,
+} from './api-client'
 import type { IpcHandlers } from './ipc'
-import { isLoginInput, noArgs, singleArg } from './ipc-validation'
+import { isLoginInput, isUuid, noArgs, singleArg } from './ipc-validation'
 import type { MemorySessionStore } from './session-store'
 import { readSettings, writeSettings } from './settings-store'
 import type { TrayController } from './tray'
@@ -68,14 +73,24 @@ export function createHandlers({
       },
     },
     'auth:pair': {
-      parse: noArgs,
-      run: async () => {
+      parse: singleArg(isUuid),
+      run: async (businessId) => {
         const session = sessionStore.get()
-        if (!session) return { ok: false, error: 'unauthorized' as const }
+        if (!session?.businesses.some((business) => business.businessId === businessId)) {
+          return { ok: false, error: 'unauthorized' as const }
+        }
+        // Login picks a business on its own; act for the one the user picked.
+        const switched = await switchBusiness({ baseUrl: apiUrl }, session.accessToken, businessId)
+        if (!switched.ok) return { ok: false, error: switched.error }
+        sessionStore.set({
+          ...session,
+          accessToken: switched.accessToken,
+          refreshToken: switched.refreshToken,
+        })
         const result = await pairPrintDevice(
           { baseUrl: apiUrl },
-          session.accessToken,
-          os.hostname(),
+          switched.accessToken,
+          os.hostname().slice(0, 60),
           'windows',
           version,
         )

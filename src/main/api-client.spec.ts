@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
-import { exchangeDeviceToken, loginWithPassword, revokeSelfPrintDevice } from './api-client'
+import {
+  exchangeDeviceToken,
+  loginWithPassword,
+  pairPrintDevice,
+  revokeSelfPrintDevice,
+  switchBusiness,
+} from './api-client'
 
 const baseUrl = 'https://api.example.test'
 
@@ -239,5 +245,26 @@ describe('revokeSelfPrintDevice', () => {
       ok: false,
       error: 'unknown',
     })
+  })
+})
+
+describe('pairing for the picked business', () => {
+  const deps = (status: number, body: unknown) => ({
+    baseUrl: 'https://api.example.test',
+    fetchFn: () => Promise.resolve(new Response(JSON.stringify(body), { status })),
+  })
+
+  it('returns the tokens of the switched business', async () => {
+    const result = await switchBusiness(
+      deps(200, { accessToken: 'a', refreshToken: 'r' }),
+      'old',
+      '00000000-0000-4000-8000-000000000002',
+    )
+    expect(result).toEqual({ ok: true, accessToken: 'a', refreshToken: 'r' })
+  })
+
+  it('tells a missing printer permission apart', async () => {
+    const result = await pairPrintDevice(deps(403, {}), 't', 'PC', 'windows', '1.0.0')
+    expect(result).toEqual({ ok: false, error: 'forbidden' })
   })
 })

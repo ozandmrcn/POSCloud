@@ -14,13 +14,15 @@ function normalizeBaseUrl(baseUrl: string): string {
   return baseUrl.replace(/\/+$/, '')
 }
 
+const BUSINESS_ROLES = ['OWNER', 'MANAGER', 'CASHIER', 'WAITER'] as const
+
 function isBusinessSummary(value: unknown): value is BusinessSummary {
   if (typeof value !== 'object' || value === null) return false
   const record = value as Record<string, unknown>
   return (
     typeof record.businessId === 'string' &&
     typeof record.businessName === 'string' &&
-    (record.role === 'OWNER' || record.role === 'CASHIER' || record.role === 'WAITER') &&
+    BUSINESS_ROLES.some((role) => role === record.role) &&
     typeof record.status === 'string'
   )
 }
@@ -81,9 +83,51 @@ export async function loginWithPassword(
     businesses: record.businesses,
   }
 }
+
+export type SwitchBusinessApiResult =
+  | { ok: true; accessToken: string; refreshToken: string }
+  | { ok: false; error: 'no_internet' | 'unauthorized' | 'unknown' }
+
+/** Makes the user tokens act for one business; pairing connects the PC to that business. */
+export async function switchBusiness(
+  deps: ApiClientDeps,
+  accessToken: string,
+  businessId: string,
+): Promise<SwitchBusinessApiResult> {
+  const fetchFn = deps.fetchFn ?? fetch
+  const url = `${normalizeBaseUrl(deps.baseUrl)}/v1/auth/switch-business`
+  let response: Response
+  try {
+    response = await fetchFn(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({ businessId }),
+    })
+  } catch {
+    return { ok: false, error: 'no_internet' }
+  }
+  if (response.status === 401) return { ok: false, error: 'unauthorized' }
+  if (!response.ok) return { ok: false, error: 'unknown' }
+  let data: unknown
+  try {
+    data = await response.json()
+  } catch {
+    return { ok: false, error: 'unknown' }
+  }
+  if (typeof data !== 'object' || data === null) return { ok: false, error: 'unknown' }
+  const record = data as Record<string, unknown>
+  if (typeof record.accessToken !== 'string' || typeof record.refreshToken !== 'string') {
+    return { ok: false, error: 'unknown' }
+  }
+  return { ok: true, accessToken: record.accessToken, refreshToken: record.refreshToken }
+}
+
 export type PairDeviceResult =
   | { ok: true; deviceId: string; deviceSecret: string }
-  | { ok: false; error: 'no_internet' | 'unauthorized' | 'conflict' | 'unknown' }
+  | { ok: false; error: 'no_internet' | 'unauthorized' | 'forbidden' | 'conflict' | 'unknown' }
 
 export async function pairPrintDevice(
   deps: ApiClientDeps,
@@ -107,9 +151,9 @@ export async function pairPrintDevice(
   } catch {
     return { ok: false, error: 'no_internet' }
   }
-  if (response.status === 401 || response.status === 403) {
-    return { ok: false, error: 'unauthorized' }
-  }
+  if (response.status === 401) return { ok: false, error: 'unauthorized' }
+  // The member may not connect printers in this business.
+  if (response.status === 403) return { ok: false, error: 'forbidden' }
   if (response.status === 409) {
     return { ok: false, error: 'conflict' }
   }

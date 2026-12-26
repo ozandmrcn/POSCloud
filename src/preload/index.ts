@@ -16,7 +16,7 @@ const api: PosCloudApi = {
   getLanguage: () => invoke('settings:getLanguage'),
   setLanguage: (language) => invoke('settings:setLanguage', language),
   login: (input) => invoke('auth:login', input),
-  pair: () => invoke('auth:pair'),
+  pair: (businessId) => invoke('auth:pair', businessId),
   getDeviceStatus: () => invoke('device:getStatus'),
   getConnectionStatus: () => invoke('status:get'),
   onConnectionStatusChanged: (listener: (status: ConnectionStatus) => void) => {
