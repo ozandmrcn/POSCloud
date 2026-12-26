@@ -73,6 +73,9 @@ Screens (the whole app):
 
 ## Phase 3: Stations
 
+Blocked (2026-12-26): a paired PC's device token may set a station's route, but the API does not yet let
+it list stations, manage them or read categories and products. The backend has to allow that first.
+
 - [ ] 3.1 Home lists the business's stations (backend 21.1) and shows which ones this PC prints, each with
   its printer and status.
 - [ ] 3.2 Station screen: "This PC prints this station" switch, printer select, paper width (58 / 80 mm),
@@ -94,6 +97,7 @@ Screens (the whole app):
   for late jobs), bill summary and payment slip (lines, discounts, VAT breakdown, totals, footer, the
   no-fiscal-value wording exactly as sent), test page. 58 and 80 mm layouts. Rendered as HTML in a hidden
   window and printed silently to the chosen printer.
+  Note: the job payload has no VAT fields yet, so no VAT breakdown is printed.
 - [x] 4.4 Results: report `PRINTED` or `FAILED` with a short code (`PRINTER_NOT_FOUND`, `PRINTER_ERROR`,
   `RENDER_ERROR`); retry a failed print twice with a short delay first. Keep the ids of the last 500
   printed jobs on disk so a lost result never prints twice.
@@ -118,7 +122,7 @@ Screens (the whole app):
 
 ## Phase 7: Installer, auto-start and updates
 
-- [ ] 7.1 electron-builder NSIS installer: per-user install without admin rights, Start menu and desktop
+- [x] 7.1 electron-builder NSIS installer: per-user install without admin rights, Start menu and desktop
   shortcut, Turkish and English installer text, app icon, uninstaller that removes the auto-start entry.
 - [x] 7.2 Auto-start registered on first run (`app.setLoginItemSettings`), launched hidden.
 - [x] 7.3 Updates with electron-updater from this repo's GitHub Releases: check on start and every 6
@@ -132,7 +136,7 @@ Screens (the whole app):
   projects (SignPath Foundation, if the project qualifies). Microsoft's own signing service does not
   accept individuals outside the USA and Canada. No option removes the warning on day one: it fades as
   downloads build reputation.
-- [ ] 7.5 Release workflow (`.github/workflows/release.yml`): on a `v*` tag on `main`, build the
+- [x] 7.5 Release workflow (`.github/workflows/release.yml`): on a `v*` tag on `main`, build the
   installer on `windows-latest` with `POS_API_URL` from a repository secret (so it is not printed in the
   public build logs) and publish it to GitHub Releases. The web Printers app links to the latest release.
 - [ ] 7.6 (human) A public HTTPS address of our own for the API (for example a domain behind the current
