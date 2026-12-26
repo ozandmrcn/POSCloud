@@ -57,7 +57,7 @@ Screens (the whole app):
 
 ## Phase 2: Connection and printers
 
-- [ ] 2.1 Realtime socket with the device token (backend 21.3): reconnect with growing delay, refresh the
+- [x] 2.1 Realtime socket with the device token (backend 21.3): reconnect with growing delay, refresh the
   token on an auth error, read pending jobs after every connect.
 - [ ] 2.2 Status model: Connected / Connecting / No internet / Server unreachable / Printer not found.
   One source of truth used by the Home card, the tray icon and its tooltip.

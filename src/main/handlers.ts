@@ -8,6 +8,11 @@ import { DeviceStore } from './device-store'
 import type { DeviceTokenManager } from './device-token'
 import os from 'node:os'
 
+export interface RealtimeControl {
+  start: () => void
+  stop: () => void
+}
+
 export interface HandlerContext {
   version: string
   systemLocale: string
@@ -16,6 +21,7 @@ export interface HandlerContext {
   sessionStore: MemorySessionStore
   deviceStore: DeviceStore
   deviceTokenManager: DeviceTokenManager
+  realtime?: RealtimeControl
 }
 
 export function createHandlers({
@@ -26,6 +32,7 @@ export function createHandlers({
   sessionStore,
   deviceStore,
   deviceTokenManager,
+  realtime,
 }: HandlerContext): IpcHandlers {
   return {
     'app:getInfo': { parse: noArgs, run: () => ({ version }) },
@@ -70,6 +77,7 @@ export function createHandlers({
         sessionStore.clear()
         deviceTokenManager.reset()
         void deviceTokenManager.refresh()
+        realtime?.start()
         return { ok: true }
       },
     },
@@ -107,6 +115,7 @@ export function createHandlers({
           }
         }
 
+        realtime?.stop()
         deviceStore.clear()
         sessionStore.clear()
         deviceTokenManager.reset()
