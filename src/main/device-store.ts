@@ -1,4 +1,4 @@
-﻿import { safeStorage } from 'electron'
+import { safeStorage } from 'electron'
 import { readFileSync, writeFileSync, existsSync, unlinkSync } from 'node:fs'
 
 export interface DeviceCredentials {

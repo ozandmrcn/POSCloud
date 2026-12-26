@@ -1,4 +1,4 @@
-﻿import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { listDevicePrintJobs } from './print-jobs-api'
 
 const baseUrl = 'https://api.example.test'
