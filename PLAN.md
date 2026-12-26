@@ -59,8 +59,12 @@ Screens (the whole app):
 
 - [x] 2.1 Realtime socket with the device token (backend 21.3): reconnect with growing delay, refresh the
   token on an auth error, read pending jobs after every connect.
-- [ ] 2.2 Status model: Connected / Connecting / No internet / Server unreachable / Printer not found.
+- [x] 2.2 Status model: Connected / Connecting / No internet / Server unreachable / Printer not found.
   One source of truth used by the Home card, the tray icon and its tooltip.
+  Implemented in `src/shared/connection-status.ts`, `src/main/connection-status.ts`,
+  `src/renderer/src/components/StatusPill.tsx`, `src/renderer/src/screens/Home.tsx`,
+  `src/main/tray.ts`. Tests in `src/shared/connection-status.spec.ts` and
+  `src/main/connection-status.spec.ts`.
 - [ ] 2.3 Local printers: list them with Electron's printer API, report them to the server on start and
   when they change (backend 21.2), and notice a printer that disappears.
 - [ ] 2.4 Tray: icon with the status color, menu with "Open", "Print test page", "Quit". Closing the
