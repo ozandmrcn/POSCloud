@@ -16,4 +16,6 @@ export const en = {
   signInErrorNoInternet: 'No internet connection. Check your network and try again.',
   signInErrorRateLimited: 'Too many attempts. Wait a moment and try again.',
   signInErrorUnknown: 'Could not sign in right now. Try again.',
+  chooseBusiness: 'Choose your business',
+  askOwnerPrinterPermission: 'Ask the business owner for printer permission',
 }

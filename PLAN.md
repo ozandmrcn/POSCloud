@@ -45,7 +45,7 @@ Screens (the whole app):
 - [x] 1.1 Sign-in screen: email and password, one button, generic error text ("Email or password is
   wrong"), clear message for no internet and for too many attempts. The password goes only to the main
   process and is never stored.
-- [ ] 1.2 Business picker: list the user's businesses (name only). Anyone the owner allowed to connect
+- [x] 1.2 Business picker: list the user's businesses (name only). Anyone the owner allowed to connect
   printers (the owner always, staff with the printer permission) can pick a business. A business where the
   user lacks that permission is shown greyed out with "Ask the business owner for printer permission".
 - [ ] 1.3 Pairing (backend 21.2): pair the PC with the chosen business, name it after the Windows computer

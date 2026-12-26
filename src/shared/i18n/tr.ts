@@ -18,4 +18,6 @@ export const tr: Record<keyof typeof en, string> = {
   signInErrorNoInternet: 'İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin.',
   signInErrorRateLimited: 'Çok fazla deneme yapıldı. Biraz bekleyip tekrar deneyin.',
   signInErrorUnknown: 'Şu anda giriş yapılamadı. Tekrar deneyin.',
+  chooseBusiness: 'İşletmenizi seçin',
+  askOwnerPrinterPermission: 'Yazıcı izni için işletme sahibine başvurun',
 }

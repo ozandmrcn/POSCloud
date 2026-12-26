@@ -7,7 +7,7 @@ import { Input } from '../components/Input'
 
 interface SignInProps {
   language: Language
-  onSignedIn: () => void
+  onSignedIn: (businesses: import('../../../shared/ipc').BusinessSummary[]) => void
 }
 
 const errorKeys: Record<LoginErrorCode, MessageKey> = {
@@ -39,7 +39,7 @@ export function SignIn({ language, onSignedIn }: SignInProps) {
         return
       }
       setPassword('')
-      onSignedIn()
+      onSignedIn(result.businesses)
     } catch {
       setError('signInErrorUnknown')
     } finally {

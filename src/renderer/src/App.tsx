@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react'
 import type { Language } from '../../shared/i18n'
+import type { BusinessSummary } from '../../shared/ipc'
+import { BusinessPicker } from './screens/BusinessPicker'
 import { Home } from './screens/Home'
 import { Settings } from './screens/Settings'
 import { SignIn } from './screens/SignIn'
 
 export function App() {
-  const [screen, setScreen] = useState<'signIn' | 'home' | 'settings'>('signIn')
+  const [screen, setScreen] = useState<'signIn' | 'businessPicker' | 'home' | 'settings'>('signIn')
   const [language, setLanguage] = useState<Language | null>(null)
   const [version, setVersion] = useState('')
+  const [businesses, setBusinesses] = useState<BusinessSummary[]>([])
 
   useEffect(() => {
     void window.posCloud.getLanguage().then(setLanguage)
@@ -24,7 +27,19 @@ export function App() {
   return (
     <main className="flex min-h-screen flex-col gap-4 p-4">
       {screen === 'signIn' ? (
-        <SignIn language={language} onSignedIn={() => setScreen('home')} />
+        <SignIn
+          language={language}
+          onSignedIn={(list) => {
+            setBusinesses(list)
+            setScreen('businessPicker')
+          }}
+        />
+      ) : screen === 'businessPicker' ? (
+        <BusinessPicker
+          language={language}
+          businesses={businesses}
+          onPick={() => setScreen('home')}
+        />
       ) : screen === 'home' ? (
         <Home language={language} onOpenSettings={() => setScreen('settings')} />
       ) : (
