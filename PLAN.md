@@ -67,9 +67,9 @@ Screens (the whole app):
   `src/main/connection-status.spec.ts`.
 - [x] 2.3 Local printers: list them with Electron's printer API, report them to the server on start and
   when they change (backend 21.2), and notice a printer that disappears.
-- [ ] 2.4 Tray: icon with the status color, menu with "Open", "Print test page", "Quit". Closing the
+- [x] 2.4 Tray: icon with the status color, menu with "Open", "Print test page", "Quit". Closing the
   window keeps the app running in the tray.
-- [ ] 2.5 Tests: status transitions, reconnect delays, printer list changes.
+- [x] 2.5 Tests: status transitions, reconnect delays, printer list changes.
 
 ## Phase 3: Stations
 

@@ -1,17 +1,34 @@
-import { Menu, Tray } from 'electron'
+import { Menu, Tray, type MenuItemConstructorOptions } from 'electron'
 import type { ConnectionStatus } from '../shared/connection-status'
 import { createStatusIcon } from './tray-icon'
 
 export interface TrayOptions {
   getStatus: () => ConnectionStatus
   getStatusLabel: (status: ConnectionStatus) => string
-  getQuitLabel: () => string
+  getMenuLabels: () => { open: string; testPage: string; quit: string }
+  /** False while the PC is not paired: there is nothing to ask for a test page. */
+  canPrintTestPage: () => boolean
+  printTestPage: () => void
   activate: () => void
   quit: () => void
 }
 
 export function trayTooltip(status: ConnectionStatus, label: string): string {
   return `POS Cloud — ${label}`
+}
+
+export function trayMenu(options: TrayOptions): MenuItemConstructorOptions[] {
+  const labels = options.getMenuLabels()
+  return [
+    { label: labels.open, click: () => options.activate() },
+    {
+      label: labels.testPage,
+      enabled: options.canPrintTestPage(),
+      click: () => options.printTestPage(),
+    },
+    { type: 'separator' },
+    { label: labels.quit, click: () => options.quit() },
+  ]
 }
 
 export class TrayController {
@@ -44,10 +61,6 @@ export class TrayController {
   }
 
   private setMenu(): void {
-    this.tray?.setContextMenu(
-      Menu.buildFromTemplate([
-        { label: this.options.getQuitLabel(), click: () => this.options.quit() },
-      ]),
-    )
+    this.tray?.setContextMenu(Menu.buildFromTemplate(trayMenu(this.options)))
   }
 }

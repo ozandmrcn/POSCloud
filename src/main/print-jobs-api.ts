@@ -121,3 +121,27 @@ export async function listDevicePrintJobs(
   const jobs = body.data.filter(isPrintJob)
   return { ok: true, jobs }
 }
+
+/** Asks the server to queue a test page on one of this PC's printers; it arrives like any job. */
+export async function requestTestPrint(
+  deps: PrintJobsApiDeps,
+  accessToken: string,
+  printerName: string,
+  paperWidth: 58 | 80,
+): Promise<boolean> {
+  const fetchFn = deps.fetchFn ?? fetch
+  const url = `${normalizeBaseUrl(deps.baseUrl)}/v1/print-devices/me/test-print`
+  try {
+    const response = await fetchFn(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({ printerName, paperWidth }),
+    })
+    return response.ok
+  } catch {
+    return false
+  }
+}

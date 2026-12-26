@@ -6,6 +6,8 @@ export const en = {
   statusNoInternet: 'No internet',
   statusServerUnreachable: 'Server unreachable',
   statusPrinterNotFound: 'Printer not found',
+  trayOpen: 'Open',
+  trayTestPage: 'Print test page',
   trayQuit: 'Quit',
   settings: 'Settings',
   back: 'Back',

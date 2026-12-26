@@ -8,6 +8,8 @@ export const tr: Record<keyof typeof en, string> = {
   statusNoInternet: 'İnternet yok',
   statusServerUnreachable: 'Sunucuya ulaşılamıyor',
   statusPrinterNotFound: 'Yazıcı bulunamadı',
+  trayOpen: 'Aç',
+  trayTestPage: 'Test sayfası yazdır',
   trayQuit: 'Çıkış',
   settings: 'Ayarlar',
   back: 'Geri',

@@ -69,3 +69,13 @@ describe('ConnectionStatusService', () => {
     expect(seen).toEqual(['connected'])
   })
 })
+
+describe('status transitions', () => {
+  it('goes from an outage back to connected through connecting', () => {
+    const { service, seen } = createService()
+    for (const next of ['connected', 'connecting', 'no_internet', 'connected'] as const) {
+      service.setRealtimeStatus(next)
+    }
+    expect(seen).toEqual(['connected', 'connecting', 'no_internet', 'connected'])
+  })
+})

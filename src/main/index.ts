@@ -13,15 +13,23 @@ import { readSettings } from './settings-store'
 import { DeviceStore } from './device-store'
 import { DeviceTokenManager } from './device-token'
 import { PrintersController } from './printers'
+import { requestTestPrint } from './print-jobs-api'
 import { RealtimeClient } from './realtime-client'
 import { TrayController } from './tray'
 import { appUrl, createMainWindow } from './window'
 
 let mainWindow: BrowserWindow | null = null
+let quitting = false
 
 function showMainWindow(): void {
   if (!mainWindow) {
     mainWindow = createMainWindow()
+    // Closing the window keeps printing: the app stays in the tray until "Quit".
+    mainWindow.on('close', (event) => {
+      if (quitting) return
+      event.preventDefault()
+      mainWindow?.hide()
+    })
     mainWindow.on('closed', () => {
       mainWindow = null
     })
@@ -38,9 +46,11 @@ function start(): void {
   app.on('second-instance', () => {
     if (app.isReady()) showMainWindow()
   })
-  app.on('window-all-closed', () => {
-    app.quit()
+  app.on('before-quit', () => {
+    quitting = true
   })
+  // A listener keeps the app running when no window is left.
+  app.on('window-all-closed', () => {})
 
   void app.whenReady().then(() => {
     denyPermissions()
@@ -59,7 +69,13 @@ function start(): void {
           currentLanguage(),
           deviceStore.load() ? statusMessageKey(current) : 'statusNotConnected',
         ),
-      getQuitLabel: () => translate(currentLanguage(), 'trayQuit'),
+      getMenuLabels: () => ({
+        open: translate(currentLanguage(), 'trayOpen'),
+        testPage: translate(currentLanguage(), 'trayTestPage'),
+        quit: translate(currentLanguage(), 'trayQuit'),
+      }),
+      canPrintTestPage: () => deviceStore.load() !== null,
+      printTestPage: () => void printTestPage(),
       activate: showMainWindow,
       quit: () => app.quit(),
     })
@@ -112,6 +128,16 @@ function start(): void {
       deviceTokenManager,
       onChange: (list) => status.setPrinters(true, list.length > 0),
     })
+    // The default printer, or the first one when Windows has none set.
+    const printTestPage = async () => {
+      const window = mainWindow
+      const token = await deviceTokenManager.getToken()
+      if (!window || !token.ok) return
+      const installed = await window.webContents.getPrintersAsync()
+      const printerName = (await readDefaultPrinter()) ?? installed[0]?.name
+      if (!printerName) return
+      await requestTestPrint({ baseUrl: apiUrl() }, token.token.accessToken, printerName, 80)
+    }
     const handlers = createHandlers({
       version: app.getVersion(),
       systemLocale: app.getPreferredSystemLanguages()[0] ?? app.getLocale(),
