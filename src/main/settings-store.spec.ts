@@ -41,3 +41,16 @@ describe('one-time flags', () => {
     rmSync(folder, { recursive: true, force: true })
   })
 })
+
+describe('update setting', () => {
+  it('is off until the user turns it on', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'pos-cloud-'))
+    const path = join(folder, 'settings.json')
+    expect(readSettings(path).autoUpdate).toBeUndefined()
+    writeSettings(path, { autoUpdate: true })
+    expect(readSettings(path)).toEqual({ autoUpdate: true })
+    writeSettings(path, { autoUpdate: false })
+    expect(readSettings(path)).toEqual({})
+    rmSync(folder, { recursive: true, force: true })
+  })
+})

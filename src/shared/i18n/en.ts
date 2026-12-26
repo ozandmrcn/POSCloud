@@ -33,6 +33,8 @@ export const en = {
   updateReady: 'A new version is ready.',
   updateUnavailable: 'Could not check right now.',
   updateRestart: 'Restart and update',
+  autoUpdate: 'Update automatically',
+  autoUpdateHint: 'New versions download by themselves and install when the app closes',
   updateAvailable: 'Version {version} is available.',
   updateDownload: 'Download',
   updateDownloadFailed: 'The download failed. Try again.',

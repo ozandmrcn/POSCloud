@@ -85,6 +85,8 @@ export interface IpcContract {
   'settings:setAutoSend': { args: [boolean]; result: AutoSendResult }
   'settings:getStartWithWindows': { args: []; result: boolean }
   'settings:setStartWithWindows': { args: [boolean]; result: boolean }
+  'settings:getAutoUpdate': { args: []; result: boolean }
+  'settings:setAutoUpdate': { args: [boolean]; result: boolean }
   'tutorial:isSeen': { args: []; result: boolean }
   'tutorial:markSeen': { args: []; result: boolean }
   'update:getState': { args: []; result: UpdateState }
@@ -140,6 +142,8 @@ export interface PosCloudApi {
   setAutoSend: (enabled: boolean) => Promise<AutoSendResult>
   getStartWithWindows: () => Promise<boolean>
   setStartWithWindows: (enabled: boolean) => Promise<boolean>
+  getAutoUpdate: () => Promise<boolean>
+  setAutoUpdate: (enabled: boolean) => Promise<boolean>
   isTutorialSeen: () => Promise<boolean>
   markTutorialSeen: () => Promise<boolean>
   getUpdateState: () => Promise<UpdateState>

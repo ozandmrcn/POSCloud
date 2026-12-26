@@ -7,17 +7,23 @@ export interface Settings {
   tutorialSeen?: boolean
   /** Set after "Start with Windows" got its default, so the user's choice is not overridden. */
   autoStartConfigured?: boolean
+  /** "Update automatically". Off unless the user turns it on. */
+  autoUpdate?: boolean
 }
 
 export function readSettings(path: string): Settings {
   try {
     const data: unknown = JSON.parse(readFileSync(path, 'utf8'))
     if (typeof data !== 'object' || data === null) return {}
-    const { language, tutorialSeen, autoStartConfigured } = data as Record<string, unknown>
+    const { language, tutorialSeen, autoStartConfigured, autoUpdate } = data as Record<
+      string,
+      unknown
+    >
     return {
       ...(isLanguage(language) ? { language } : {}),
       ...(tutorialSeen === true ? { tutorialSeen } : {}),
       ...(autoStartConfigured === true ? { autoStartConfigured } : {}),
+      ...(autoUpdate === true ? { autoUpdate } : {}),
     }
   } catch {
     // Missing or damaged file: start with the defaults.

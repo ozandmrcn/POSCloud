@@ -35,6 +35,8 @@ export const tr: Record<keyof typeof en, string> = {
   updateReady: 'Yeni sürüm hazır.',
   updateUnavailable: 'Şu anda denetlenemiyor.',
   updateRestart: 'Yeniden başlat ve güncelle',
+  autoUpdate: 'Otomatik güncelle',
+  autoUpdateHint: 'Yeni sürümler kendiliğinden iner, uygulama kapanınca kurulur',
   updateAvailable: 'Yeni sürüm var: {version}',
   updateDownload: 'İndir',
   updateDownloadFailed: 'İndirilemedi. Tekrar deneyin.',

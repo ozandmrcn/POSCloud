@@ -33,6 +33,7 @@ export function Settings({
   const [autoSendFailed, setAutoSendFailed] = useState(false)
   const [startWithWindows, setStartWithWindows] = useState(false)
   const [device, setDevice] = useState<DeviceInfo | null>(null)
+  const [autoUpdate, setAutoUpdate] = useState(false)
 
   useEffect(() => {
     void window.posCloud.getAutoSend().then((result) => {
@@ -41,6 +42,7 @@ export function Settings({
     })
     void window.posCloud.getStartWithWindows().then(setStartWithWindows)
     void window.posCloud.getDeviceInfo().then(setDevice)
+    void window.posCloud.getAutoUpdate().then(setAutoUpdate)
   }, [])
 
   async function handleAutoSend(enabled: boolean) {
@@ -156,6 +158,12 @@ export function Settings({
           </p>
         ) : null}
         <p className="text-muted text-sm">{translate(language, 'version', { version })}</p>
+        <Switch
+          label={translate(language, 'autoUpdate')}
+          checked={autoUpdate}
+          onChange={(enabled) => void window.posCloud.setAutoUpdate(enabled).then(setAutoUpdate)}
+        />
+        <p className="text-muted text-sm">{translate(language, 'autoUpdateHint')}</p>
         <UpdateStatus
           language={language}
           state={update}

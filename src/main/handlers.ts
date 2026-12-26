@@ -137,6 +137,18 @@ export function createHandlers({
         return autoStart?.get() ?? false
       },
     },
+    'settings:getAutoUpdate': {
+      parse: noArgs,
+      run: () => readSettings(settingsFile).autoUpdate === true,
+    },
+    'settings:setAutoUpdate': {
+      parse: singleArg(isBoolean),
+      run: (autoUpdate) => {
+        writeSettings(settingsFile, { ...readSettings(settingsFile), autoUpdate })
+        updater?.settingChanged()
+        return autoUpdate
+      },
+    },
     'tutorial:isSeen': {
       parse: noArgs,
       run: () => readSettings(settingsFile).tutorialSeen === true,

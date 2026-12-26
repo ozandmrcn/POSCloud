@@ -179,7 +179,7 @@ function start(): void {
     const updater = createUpdater({
       source: autoUpdater,
       packaged: app.isPackaged,
-      autoUpdate: () => false,
+      autoUpdate: () => readSettings(settingsFile).autoUpdate === true,
       onChange: (state) => mainWindow?.webContents.send('update:changed', state),
     })
     const handlers = createHandlers({
