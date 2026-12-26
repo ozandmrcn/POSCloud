@@ -5,6 +5,7 @@ import { isLoginInput, noArgs, singleArg } from './ipc-validation'
 import type { MemorySessionStore } from './session-store'
 import { readSettings, writeSettings } from './settings-store'
 import { DeviceStore } from './device-store'
+import type { DeviceTokenManager } from './device-token'
 import os from 'node:os'
 
 export interface HandlerContext {
@@ -14,6 +15,7 @@ export interface HandlerContext {
   apiUrl: string
   sessionStore: MemorySessionStore
   deviceStore: DeviceStore
+  deviceTokenManager: DeviceTokenManager
 }
 
 export function createHandlers({
@@ -23,6 +25,7 @@ export function createHandlers({
   apiUrl,
   sessionStore,
   deviceStore,
+  deviceTokenManager,
 }: HandlerContext): IpcHandlers {
   return {
     'app:getInfo': { parse: noArgs, run: () => ({ version }) },
@@ -65,8 +68,17 @@ export function createHandlers({
         if (!result.ok) return { ok: false, error: result.error }
         deviceStore.save({ deviceId: result.deviceId, deviceSecret: result.deviceSecret })
         sessionStore.clear()
+        deviceTokenManager.reset()
+        void deviceTokenManager.refresh()
         return { ok: true }
       },
+    },
+    'device:getStatus': {
+      parse: noArgs,
+      run: () => ({
+        paired: deviceStore.load() !== null,
+        revoked: deviceTokenManager.wasRevoked(),
+      }),
     },
   }
 }

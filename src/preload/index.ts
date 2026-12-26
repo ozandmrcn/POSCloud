@@ -1,7 +1,7 @@
 // The only bridge between the renderer and the main process. It exposes named functions, never
 // `ipcRenderer` itself. Arguments are validated in the main process.
 import { contextBridge, ipcRenderer } from 'electron'
-import type { IpcChannel, IpcContract, PosCloudApi } from '../shared/ipc'
+import type { IpcChannel, IpcContract, IpcEventChannel, PosCloudApi } from '../shared/ipc'
 
 function invoke<C extends IpcChannel>(
   channel: C,
@@ -16,6 +16,13 @@ const api: PosCloudApi = {
   setLanguage: (language) => invoke('settings:setLanguage', language),
   login: (input) => invoke('auth:login', input),
   pair: () => invoke('auth:pair'),
+  getDeviceStatus: () => invoke('device:getStatus'),
+  onDeviceRevoked: (listener) => {
+    const channel: IpcEventChannel = 'device:revoked'
+    const callback = () => listener()
+    ipcRenderer.on(channel, callback)
+    return () => ipcRenderer.removeListener(channel, callback)
+  },
 }
 
 contextBridge.exposeInMainWorld('posCloud', api)

@@ -7,6 +7,7 @@ import { Input } from '../components/Input'
 
 interface SignInProps {
   language: Language
+  notice?: MessageKey
   onSignedIn: (businesses: import('../../../shared/ipc').BusinessSummary[]) => void
 }
 
@@ -17,7 +18,7 @@ const errorKeys: Record<LoginErrorCode, MessageKey> = {
   unknown: 'signInErrorUnknown',
 }
 
-export function SignIn({ language, onSignedIn }: SignInProps) {
+export function SignIn({ language, notice, onSignedIn }: SignInProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -53,6 +54,11 @@ export function SignIn({ language, onSignedIn }: SignInProps) {
         <h1 className="text-2xl">{translate(language, 'appName')}</h1>
         <p className="text-muted text-sm">{translate(language, 'signInSubtitle')}</p>
       </header>
+      {notice ? (
+        <p className="text-danger text-center text-sm" role="alert">
+          {translate(language, notice)}
+        </p>
+      ) : null}
       <Card>
         <form className="flex flex-col gap-4" onSubmit={(event) => void handleSubmit(event)}>
           <Input

@@ -11,10 +11,21 @@ export function App() {
   const [language, setLanguage] = useState<Language | null>(null)
   const [version, setVersion] = useState('')
   const [businesses, setBusinesses] = useState<BusinessSummary[]>([])
+  const [revoked, setRevoked] = useState(false)
 
   useEffect(() => {
+    const unsubscribe = window.posCloud.onDeviceRevoked(() => {
+      setRevoked(true)
+      setBusinesses([])
+      setScreen('signIn')
+    })
+    void window.posCloud.getDeviceStatus().then((status) => {
+      setRevoked(status.revoked)
+      if (status.paired && !status.revoked) setScreen('home')
+    })
     void window.posCloud.getLanguage().then(setLanguage)
     void window.posCloud.getAppInfo().then((info) => setVersion(info.version))
+    return unsubscribe
   }, [])
 
   // Screen readers and uppercase rules (i and İ) follow this attribute.
@@ -29,7 +40,9 @@ export function App() {
       {screen === 'signIn' ? (
         <SignIn
           language={language}
+          notice={revoked ? 'deviceRevoked' : undefined}
           onSignedIn={(list) => {
+            setRevoked(false)
             setBusinesses(list)
             setScreen('businessPicker')
           }}

@@ -20,4 +20,6 @@ export const tr: Record<keyof typeof en, string> = {
   signInErrorUnknown: 'Şu anda giriş yapılamadı. Tekrar deneyin.',
   chooseBusiness: 'İşletmenizi seçin',
   askOwnerPrinterPermission: 'Yazıcı izni için işletme sahibine başvurun',
+  pairError: 'Bu bilgisayar bağlanamadı. Tekrar deneyin.',
+  deviceRevoked: 'Bu bilgisayar işletmeden çıkarıldı',
 }

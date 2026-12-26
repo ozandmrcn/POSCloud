@@ -1,4 +1,5 @@
 import type { BusinessSummary } from '../shared/ipc'
+import type { DeviceCredentials } from './device-store'
 
 export type LoginApiResult =
   | { ok: true; accessToken: string; refreshToken: string; businesses: BusinessSummary[] }
@@ -129,4 +130,86 @@ export async function pairPrintDevice(
     return { ok: false, error: 'unknown' }
   }
   return { ok: true, deviceId: record.deviceId, deviceSecret: record.deviceSecret }
+}
+
+export type DeviceTokenApiResult =
+  | { ok: true; accessToken: string; expiresIn: number; deviceId: string; businessId: string }
+  | {
+      ok: false
+      error: 'no_internet' | 'invalid_credentials' | 'device_revoked' | 'rate_limited' | 'unknown'
+    }
+
+/** Trades the stored device credential for a short-lived device access token. */
+export async function exchangeDeviceToken(
+  deps: ApiClientDeps,
+  credentials: DeviceCredentials,
+): Promise<DeviceTokenApiResult> {
+  const fetchFn = deps.fetchFn ?? fetch
+  const url = `${normalizeBaseUrl(deps.baseUrl)}/v1/print-devices/token`
+  let response: Response
+  try {
+    response = await fetchFn(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        deviceId: credentials.deviceId,
+        deviceSecret: credentials.deviceSecret,
+      }),
+    })
+  } catch {
+    return { ok: false, error: 'no_internet' }
+  }
+  if (response.status === 401) {
+    const code = await readErrorCode(response)
+    return {
+      ok: false,
+      error: code === 'DEVICE_REVOKED' ? 'device_revoked' : 'invalid_credentials',
+    }
+  }
+  if (response.status === 429) return { ok: false, error: 'rate_limited' }
+  if (!response.ok) return { ok: false, error: 'unknown' }
+
+  let data: unknown
+  try {
+    data = await response.json()
+  } catch {
+    return { ok: false, error: 'unknown' }
+  }
+  if (typeof data !== 'object' || data === null) return { ok: false, error: 'unknown' }
+  const record = data as Record<string, unknown>
+  if (
+    typeof record.accessToken !== 'string' ||
+    record.accessToken.length === 0 ||
+    typeof record.expiresIn !== 'number' ||
+    !Number.isFinite(record.expiresIn) ||
+    record.expiresIn <= 0 ||
+    record.deviceId !== credentials.deviceId ||
+    typeof record.businessId !== 'string' ||
+    record.businessId.length === 0
+  ) {
+    return { ok: false, error: 'unknown' }
+  }
+  return {
+    ok: true,
+    accessToken: record.accessToken,
+    expiresIn: record.expiresIn,
+    deviceId: record.deviceId,
+    businessId: record.businessId,
+  }
+}
+
+/** Reads `error.code` from the backend's `{ error: { code, message } }` payload. */
+export async function readErrorCode(response: Response): Promise<string | null> {
+  let body: unknown
+  try {
+    body = await response.json()
+  } catch {
+    return null
+  }
+  if (typeof body !== 'object' || body === null) return null
+  const record = body as Record<string, unknown>
+  const error = record.error
+  const source =
+    typeof error === 'object' && error !== null ? (error as Record<string, unknown>) : record
+  return typeof source.code === 'string' ? source.code : null
 }

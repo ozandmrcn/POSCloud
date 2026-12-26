@@ -18,4 +18,6 @@ export const en = {
   signInErrorUnknown: 'Could not sign in right now. Try again.',
   chooseBusiness: 'Choose your business',
   askOwnerPrinterPermission: 'Ask the business owner for printer permission',
+  pairError: 'Could not connect this PC. Try again.',
+  deviceRevoked: 'This PC was removed from the business',
 }

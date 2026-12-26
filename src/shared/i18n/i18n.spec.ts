@@ -19,6 +19,11 @@ describe('message files', () => {
   it('keep Turkish characters', () => {
     expect(translate('tr', 'statusNotConnected')).toBe('Bağlı değil')
   })
+
+  it('use the required wording when a device is removed', () => {
+    expect(translate('en', 'deviceRevoked')).toBe('This PC was removed from the business')
+    expect(translate('tr', 'deviceRevoked')).not.toBe('')
+  })
 })
 
 describe('resolveLanguage', () => {

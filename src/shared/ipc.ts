@@ -24,18 +24,31 @@ export type LoginErrorCode = 'invalid_credentials' | 'rate_limited' | 'no_intern
 export type LoginResult =
   { ok: true; businesses: BusinessSummary[] } | { ok: false; error: LoginErrorCode }
 
+export interface DeviceStatus {
+  paired: boolean
+  revoked: boolean
+}
+
 export interface IpcContract {
   'app:getInfo': { args: []; result: AppInfo }
   'settings:getLanguage': { args: []; result: Language }
   'settings:setLanguage': { args: [Language]; result: Language }
   'auth:login': { args: [LoginInput]; result: LoginResult }
   'auth:pair': { args: []; result: PairDeviceResult }
+  'device:getStatus': { args: []; result: DeviceStatus }
 }
 
 export type PairDeviceResult =
   { ok: true } | { ok: false; error: 'unauthorized' | 'conflict' | 'no_internet' | 'unknown' }
 
 export type IpcChannel = keyof IpcContract
+
+/** Main-to-renderer events, delivered only through the preload bridge. */
+export interface IpcEventContract {
+  'device:revoked': []
+}
+
+export type IpcEventChannel = keyof IpcEventContract
 
 /** What the preload script exposes as `window.posCloud`. */
 export interface PosCloudApi {
@@ -44,4 +57,6 @@ export interface PosCloudApi {
   setLanguage: (language: Language) => Promise<Language>
   login: (input: LoginInput) => Promise<LoginResult>
   pair: () => Promise<PairDeviceResult>
+  getDeviceStatus: () => Promise<DeviceStatus>
+  onDeviceRevoked: (listener: () => void) => () => void
 }

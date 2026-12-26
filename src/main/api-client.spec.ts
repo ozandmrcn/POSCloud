@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { loginWithPassword } from './api-client'
+import { exchangeDeviceToken, loginWithPassword } from './api-client'
 
 const baseUrl = 'https://api.example.test'
 
@@ -89,6 +89,105 @@ describe('loginWithPassword', () => {
 
     const fetchMalformed = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({ ok: true }))
     expect(await loginWithPassword({ baseUrl, fetchFn: fetchMalformed }, 'a@b.c', 'pw')).toEqual({
+      ok: false,
+      error: 'unknown',
+    })
+  })
+})
+
+describe('exchangeDeviceToken', () => {
+  const credentials = {
+    deviceId: '00000000-0000-4000-8000-000000000001',
+    deviceSecret: 'a-secret-at-least-twenty-chars',
+  }
+
+  it('posts the device credential and returns the token response on 200', async () => {
+    const fetchFn = vi.fn<typeof fetch>().mockResolvedValue(
+      jsonResponse({
+        accessToken: 'device-token-1',
+        expiresIn: 900,
+        deviceId: credentials.deviceId,
+        businessId: '00000000-0000-4000-8000-000000000002',
+      }),
+    )
+
+    const result = await exchangeDeviceToken({ baseUrl, fetchFn }, credentials)
+    expect(result).toEqual({
+      ok: true,
+      accessToken: 'device-token-1',
+      expiresIn: 900,
+      deviceId: credentials.deviceId,
+      businessId: '00000000-0000-4000-8000-000000000002',
+    })
+    expect(fetchFn).toHaveBeenCalledWith(
+      'https://api.example.test/v1/print-devices/token',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify(credentials),
+      }),
+    )
+    const init = fetchFn.mock.calls[0]?.[1]
+    expect(init?.headers).toEqual({ 'Content-Type': 'application/json' })
+  })
+
+  it('distinguishes DEVICE_REVOKED from other 401 errors', async () => {
+    const revoked = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(
+        jsonResponse({ error: { code: 'DEVICE_REVOKED', message: 'Removed' } }, 401),
+      )
+    expect(await exchangeDeviceToken({ baseUrl, fetchFn: revoked }, credentials)).toEqual({
+      ok: false,
+      error: 'device_revoked',
+    })
+
+    const invalid = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(
+        jsonResponse({ error: { code: 'INVALID_CREDENTIALS', message: 'Invalid' } }, 401),
+      )
+    expect(await exchangeDeviceToken({ baseUrl, fetchFn: invalid }, credentials)).toEqual({
+      ok: false,
+      error: 'invalid_credentials',
+    })
+
+    const empty = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({}, 401))
+    expect(await exchangeDeviceToken({ baseUrl, fetchFn: empty }, credentials)).toEqual({
+      ok: false,
+      error: 'invalid_credentials',
+    })
+  })
+
+  it('maps network errors, 429 and malformed 200 responses', async () => {
+    const offline = vi.fn<typeof fetch>().mockRejectedValue(new TypeError('fetch failed'))
+    expect(await exchangeDeviceToken({ baseUrl, fetchFn: offline }, credentials)).toEqual({
+      ok: false,
+      error: 'no_internet',
+    })
+
+    const limited = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({}, 429))
+    expect(await exchangeDeviceToken({ baseUrl, fetchFn: limited }, credentials)).toEqual({
+      ok: false,
+      error: 'rate_limited',
+    })
+
+    const malformed = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(jsonResponse({ accessToken: 'only-token' }))
+    expect(await exchangeDeviceToken({ baseUrl, fetchFn: malformed }, credentials)).toEqual({
+      ok: false,
+      error: 'unknown',
+    })
+
+    const wrongDevice = vi.fn<typeof fetch>().mockResolvedValue(
+      jsonResponse({
+        accessToken: 'device-token-1',
+        expiresIn: 900,
+        deviceId: '00000000-0000-4000-8000-000000000009',
+        businessId: '00000000-0000-4000-8000-000000000002',
+      }),
+    )
+    expect(await exchangeDeviceToken({ baseUrl, fetchFn: wrongDevice }, credentials)).toEqual({
       ok: false,
       error: 'unknown',
     })

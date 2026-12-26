@@ -6,6 +6,7 @@ import { denyPermissions, hardenApp } from './harden'
 import { registerIpc } from './ipc'
 import { MemorySessionStore } from './session-store'
 import { DeviceStore } from './device-store'
+import { DeviceTokenManager } from './device-token'
 import { appUrl, createMainWindow } from './window'
 
 let mainWindow: BrowserWindow | null = null
@@ -35,16 +36,27 @@ function start(): void {
 
   void app.whenReady().then(() => {
     denyPermissions()
+    const deviceStore = new DeviceStore(join(app.getPath('userData'), 'device.json'))
+    const deviceTokenManager = new DeviceTokenManager({
+      baseUrl: apiUrl(),
+      deviceStore,
+      onRevoked: () => {
+        showMainWindow()
+        mainWindow?.webContents.send('device:revoked')
+      },
+    })
     const handlers = createHandlers({
       version: app.getVersion(),
       systemLocale: app.getPreferredSystemLanguages()[0] ?? app.getLocale(),
       settingsFile: join(app.getPath('userData'), 'settings.json'),
       apiUrl: apiUrl(),
       sessionStore: new MemorySessionStore(),
-      deviceStore: new DeviceStore(join(app.getPath('userData'), 'device.json')),
+      deviceStore,
+      deviceTokenManager,
     })
     registerIpc(ipcMain, handlers, appUrl())
     showMainWindow()
+    void deviceTokenManager.start()
   })
 }
 
