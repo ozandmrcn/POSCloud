@@ -5,6 +5,7 @@ import { resolveLanguage, translate } from '../shared/i18n'
 import { apiUrl } from './config'
 import { ConnectionStatusService } from './connection-status'
 import { createHandlers } from './handlers'
+import { readDefaultPrinter } from './default-printer'
 import { denyPermissions, hardenApp } from './harden'
 import { registerIpc } from './ipc'
 import { MemorySessionStore } from './session-store'
@@ -17,7 +18,6 @@ import { TrayController } from './tray'
 import { appUrl, createMainWindow } from './window'
 
 let mainWindow: BrowserWindow | null = null
-let printers: PrintersController | null = null
 
 function showMainWindow(): void {
   if (!mainWindow) {
@@ -54,7 +54,11 @@ function start(): void {
       )
     const tray = new TrayController({
       getStatus: () => status.get(),
-      getStatusLabel: (current) => translate(currentLanguage(), statusMessageKey(current)),
+      getStatusLabel: (current) =>
+        translate(
+          currentLanguage(),
+          deviceStore.load() ? statusMessageKey(current) : 'statusNotConnected',
+        ),
       getQuitLabel: () => translate(currentLanguage(), 'trayQuit'),
       activate: showMainWindow,
       quit: () => app.quit(),
@@ -64,14 +68,26 @@ function start(): void {
       mainWindow?.webContents.send('status:changed', next)
       tray.setStatus(next)
     })
+    // Everything that runs only while this PC is paired.
     let realtime: RealtimeClient | null = null
+    let printers: PrintersController | null = null
+    const connection = {
+      start: () => {
+        realtime?.start()
+        printers?.start()
+      },
+      stop: () => {
+        realtime?.stop()
+        printers?.stop()
+      },
+    }
     const deviceTokenManager = new DeviceTokenManager({
       baseUrl: apiUrl(),
       deviceStore,
       onRevoked: () => {
         status.setRealtimeStatus('revoked')
         tray.refresh()
-        realtime?.stop()
+        connection.stop()
         showMainWindow()
         mainWindow?.webContents.send('device:revoked')
       },
@@ -86,6 +102,16 @@ function start(): void {
         void jobs
       },
     })
+    printers = new PrintersController({
+      getPrinters: async () => {
+        if (!mainWindow) throw new Error('No window')
+        return mainWindow.webContents.getPrintersAsync()
+      },
+      getDefaultPrinter: readDefaultPrinter,
+      baseUrl: apiUrl(),
+      deviceTokenManager,
+      onChange: (list) => status.setPrinters(true, list.length > 0),
+    })
     const handlers = createHandlers({
       version: app.getVersion(),
       systemLocale: app.getPreferredSystemLanguages()[0] ?? app.getLocale(),
@@ -94,26 +120,14 @@ function start(): void {
       sessionStore: new MemorySessionStore(),
       deviceStore,
       deviceTokenManager,
-      realtime,
+      realtime: connection,
       status,
       tray,
     })
     registerIpc(ipcMain, handlers, appUrl())
     showMainWindow()
     void deviceTokenManager.start().then((outcome) => {
-      if (outcome.ok || deviceStore.load()) {
-        realtime?.start()
-        if (!printers && mainWindow) {
-          const webContents = mainWindow.webContents
-          printers = new PrintersController({
-            getPrinters: () => webContents.getPrintersAsync(),
-            baseUrl: apiUrl(),
-            deviceTokenManager,
-            onChange: (list) => status.setPrinters(true, list.length > 0),
-          })
-          printers.start()
-        }
-      }
+      if (outcome.ok || deviceStore.load()) connection.start()
     })
   })
 }

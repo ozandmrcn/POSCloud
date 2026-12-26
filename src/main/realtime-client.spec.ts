@@ -395,3 +395,26 @@ describe('RealtimeClient', () => {
     client.stop()
   })
 })
+
+describe('RealtimeClient retries', () => {
+  it('keeps showing no internet while it retries', async () => {
+    const scheduler = createScheduler()
+    const statuses: string[] = []
+    const client = new RealtimeClient({
+      baseUrl,
+      deviceTokenManager: makeTokenManager({ ok: false, error: 'no_internet' }),
+      schedule: scheduler.schedule,
+      random: () => 1,
+      onStatusChange: (status) => statuses.push(status),
+      createSocket: () => new FakeSocket(),
+    })
+
+    client.start()
+    await flush()
+    scheduler.jobs.at(-1)?.callback()
+    await flush()
+
+    expect(statuses).toEqual(['connecting', 'no_internet', 'no_internet'])
+    client.stop()
+  })
+})

@@ -8,10 +8,11 @@ export interface Printer {
   isDefault: boolean
 }
 
-function toPrinters(info: PrinterInfo[]): Printer[] {
+/** `defaultName` undefined means "not known how to ask": the first printer counts as the default. */
+function toPrinters(info: PrinterInfo[], defaultName: string | null | undefined): Printer[] {
   return info.map((printer, index) => ({
     name: printer.name,
-    isDefault: index === 0,
+    isDefault: defaultName === undefined ? index === 0 : printer.name === defaultName,
   }))
 }
 
@@ -37,6 +38,8 @@ function defaultSchedule(delayMs: number, callback: () => void): () => void {
 export interface PrintersControllerOptions {
   /** Electron's webContents.getPrintersAsync, injected for testing. */
   getPrinters: () => Promise<PrinterInfo[]>
+  /** The Windows default printer, or null when there is none. */
+  getDefaultPrinter?: () => Promise<string | null>
   baseUrl: string
   deviceTokenManager: DeviceTokenManager
   fetchFn?: typeof fetch
@@ -79,6 +82,9 @@ export class PrintersController {
   stop(): void {
     this.stopped = true
     this.clearPoll()
+    // The next business must get the list again, even if it did not change.
+    this.lastReported = []
+    this.reportedOnce = false
   }
 
   /** Reports right away, without waiting for the next poll. */
@@ -92,7 +98,9 @@ export class PrintersController {
     this.cancelPoll = this.schedule(interval, () => {
       this.cancelPoll = null
       if (!this.stopped) {
-        void this.report().finally(() => this.schedulePoll())
+        void this.report().finally(() => {
+          if (!this.stopped) this.schedulePoll()
+        })
       }
     })
   }
@@ -110,20 +118,23 @@ export class PrintersController {
     if (this.stopped || !tokenResult.ok) return
     let printers: Printer[]
     try {
-      printers = toPrinters(await this.options.getPrinters())
+      const list = await this.options.getPrinters()
+      printers = toPrinters(list, await this.options.getDefaultPrinter?.())
     } catch {
       printers = []
     }
     if (this.stopped) return
     if (!this.reportedOnce || !samePrinters(printers, this.lastReported)) {
-      this.lastReported = printers
-      this.reportedOnce = true
       const outcome: SetDevicePrintersOutcome = await setDevicePrinters(
         { baseUrl: this.options.baseUrl, fetchFn: this.options.fetchFn },
         tokenResult.token.accessToken,
         printers,
       )
-      if (outcome.ok === false && outcome.error === 'device_revoked') {
+      // A list the server did not take is sent again at the next poll.
+      if (outcome.ok) {
+        this.lastReported = printers
+        this.reportedOnce = true
+      } else if (outcome.error === 'device_revoked') {
         this.options.deviceTokenManager.markRevoked()
       }
     }

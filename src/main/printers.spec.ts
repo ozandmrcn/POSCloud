@@ -240,3 +240,34 @@ describe('PrintersController', () => {
     controller.stop()
   })
 })
+
+describe('PrintersController retries and restarts', () => {
+  it('sends the list again when the server did not take it', async () => {
+    const fetchFn = vi
+      .fn<typeof fetch>()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValue(jsonResponse({}))
+    const { controller, scheduler } = makeController({ fetchFn })
+
+    controller.start()
+    await flush()
+    scheduler.jobs.at(-1)?.callback()
+    await flush()
+
+    expect(fetchFn).toHaveBeenCalledTimes(2)
+    controller.stop()
+  })
+
+  it('reports again after a restart', async () => {
+    const { controller, fetchFn } = makeController()
+
+    controller.start()
+    await flush()
+    controller.stop()
+    controller.start()
+    await flush()
+
+    expect(fetchFn).toHaveBeenCalledTimes(2)
+    controller.stop()
+  })
+})

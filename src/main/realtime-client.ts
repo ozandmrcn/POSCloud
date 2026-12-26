@@ -114,7 +114,8 @@ export class RealtimeClient {
     if (this.socket?.connected) return
 
     this.connecting = true
-    this.emitStatus('connecting')
+    // A retry keeps showing why the last try failed until it succeeds.
+    if (this.reconnectAttempt === 0) this.emitStatus('connecting')
     try {
       const tokenResult = await this.options.deviceTokenManager.getToken()
       if (this.stopped) return
@@ -192,6 +193,7 @@ export class RealtimeClient {
     socket.on('disconnect', () => {
       if (this.stopped || this.socket !== socket) return
       this.clearPullTimer()
+      this.emitStatus('connecting')
       this.scheduleReconnect()
     })
 
@@ -214,8 +216,9 @@ export class RealtimeClient {
       await this.handleTokenFailure(outcome)
       return
     }
-    // Fresh token available: force a new socket with it and retry with backoff.
-    this.emitStatus('connecting')
+    // Fresh token available: force a new socket with it and retry with backoff. A second failure
+    // with a fresh token means the realtime server does not answer.
+    this.emitStatus(this.reconnectAttempt === 0 ? 'connecting' : 'server_unreachable')
     this.teardownSocket()
     this.scheduleReconnect()
   }
@@ -275,7 +278,6 @@ export class RealtimeClient {
         this.random(),
       )
     this.reconnectAttempt += 1
-    this.emitStatus('connecting')
     this.cancelReconnect = this.schedule(delay, () => {
       this.cancelReconnect = null
       void this.connect()
