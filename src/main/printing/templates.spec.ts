@@ -41,7 +41,7 @@ function job(overrides: Partial<PrintJob> = {}): PrintJob {
 describe('renderJobHtml', () => {
   it('keeps Turkish characters and escapes text from the server', () => {
     const html = renderJobHtml(job(), 'tr')
-    expect(html).toContain('2 x Çay &lt;şekersiz&gt;')
+    expect(html).toContain('<span>2×</span><span>Çay &lt;şekersiz&gt;</span>')
     expect(html).toContain('İnce belli')
     expect(html).toContain('MALİ DEĞERİ YOKTUR')
   })
@@ -49,6 +49,19 @@ describe('renderJobHtml', () => {
   it('shows money on receipts and not on kitchen tickets', () => {
     expect(renderJobHtml(job(), 'tr')).not.toContain('30,00')
     expect(renderJobHtml(job({ kind: 'BILL_SUMMARY' }), 'tr')).toContain('30,00')
+  })
+
+  it('puts receipt lines in quantity, item and amount columns', () => {
+    const html = renderJobHtml(job({ kind: 'BILL_SUMMARY' }), 'tr')
+    expect(html).toContain('<span>Ad.</span><span>Ürün</span><span>Tutar</span>')
+    expect(html).toContain('<span>2</span><span>Çay &lt;şekersiz&gt;</span><span>30,00</span>')
+    expect(html).toContain('class="sum total"')
+  })
+
+  it('makes the table and the notes stand out on kitchen tickets', () => {
+    const html = renderJobHtml(job(), 'tr')
+    expect(html).toContain('<div class="table">Masa 4</div>')
+    expect(html).toContain('<span class="note">İnce belli</span>')
   })
 
   it('marks late jobs', () => {

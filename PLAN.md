@@ -162,5 +162,5 @@ so a printer PC gets no more rights than it needs. Needs a server that lets a pa
 ## Phase 10: Table codes and new print layouts
 
 - [ ] 10.1 Print a sheet of table codes (QR images) sent by the service.
-- [ ] 10.2 New layout for kitchen tickets, bill summaries and payment slips at 58 and 80 mm: aligned
+- [x] 10.2 New layout for kitchen tickets, bill summaries and payment slips at 58 and 80 mm: aligned
   item, quantity and amount columns, clear total, notes easy to read. The owner approves samples first.
