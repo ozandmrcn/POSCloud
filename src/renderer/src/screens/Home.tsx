@@ -5,7 +5,7 @@ import {
   type ConnectionStatus,
 } from '../../../shared/connection-status'
 import { translate, type Language } from '../../../shared/i18n'
-import type { RecentPrint, Station, StationsResult } from '../../../shared/ipc'
+import type { RecentPrint, Station, StationsResult, UpdateState } from '../../../shared/ipc'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { RecentPrints } from '../components/RecentPrints'
@@ -20,6 +20,7 @@ interface HomeProps {
   stations?: StationsResult | null
   onOpenStation?: (station: Station) => void
   onOpenSettings: () => void
+  update?: UpdateState
 }
 
 export function Home({
@@ -30,6 +31,7 @@ export function Home({
   onOpenSettings,
   stations = null,
   onOpenStation = () => {},
+  update,
 }: HomeProps) {
   return (
     <>
@@ -50,6 +52,13 @@ export function Home({
           }
         />
       </Card>
+      {update?.status === 'available' || update?.status === 'ready' ? (
+        <Button variant="secondary" onClick={onOpenSettings}>
+          {update.status === 'ready'
+            ? translate(language, 'updateReady')
+            : translate(language, 'updateAvailable', { version: update.version })}
+        </Button>
+      ) : null}
       <StationList language={language} result={stations} onOpen={onOpenStation} />
       <RecentPrints language={language} prints={prints} />
     </>

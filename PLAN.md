@@ -150,3 +150,17 @@ so a printer PC gets no more rights than it needs. Needs a server that lets a pa
 - [ ] 8.1 (human) Real-printer check: a USB thermal printer and a network printer, 58 and 80 mm, ten
   orders sent at once from two phones, the PC restarted with jobs waiting, internet unplugged and back.
 - [ ] 8.2 First public release `v1.0.0`; the owner checks the installer on a clean Windows 10 and 11 PC.
+
+## Phase 9: Updates the owner controls
+
+- [x] 9.1 "Check for updates" in Settings shows the new version, downloads it with a progress bar and
+  installs with "Restart and update".
+- [x] 9.2 "Update automatically" setting, off by default. While off nothing downloads by itself; the app
+  only says that a new version exists. (Changes 7.3, where downloading is automatic.)
+  - Tests: both settings, no network, download failure.
+
+## Phase 10: Table codes and new print layouts
+
+- [ ] 10.1 Print a sheet of table codes (QR images) sent by the service.
+- [x] 10.2 New layout for kitchen tickets, bill summaries and payment slips at 58 and 80 mm: aligned
+  item, quantity and amount columns, clear total, notes easy to read. The owner approves samples first.

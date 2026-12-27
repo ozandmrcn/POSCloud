@@ -137,6 +137,18 @@ export function createHandlers({
         return autoStart?.get() ?? false
       },
     },
+    'settings:getAutoUpdate': {
+      parse: noArgs,
+      run: () => readSettings(settingsFile).autoUpdate === true,
+    },
+    'settings:setAutoUpdate': {
+      parse: singleArg(isBoolean),
+      run: (autoUpdate) => {
+        writeSettings(settingsFile, { ...readSettings(settingsFile), autoUpdate })
+        updater?.settingChanged()
+        return autoUpdate
+      },
+    },
     'tutorial:isSeen': {
       parse: noArgs,
       run: () => readSettings(settingsFile).tutorialSeen === true,
@@ -148,7 +160,15 @@ export function createHandlers({
         return true
       },
     },
-    'update:check': { parse: noArgs, run: () => updater?.check() ?? 'unavailable' },
+    'update:getState': { parse: noArgs, run: () => updater?.getState() ?? { status: 'idle' } },
+    'update:check': { parse: noArgs, run: () => updater?.check() ?? { status: 'check_failed' } },
+    'update:download': {
+      parse: noArgs,
+      run: () => {
+        updater?.download()
+        return true
+      },
+    },
     'update:restart': {
       parse: noArgs,
       run: () => {

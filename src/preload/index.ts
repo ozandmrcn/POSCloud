@@ -2,7 +2,13 @@
 // `ipcRenderer` itself. Arguments are validated in the main process.
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import type { ConnectionStatus } from '../shared/connection-status'
-import type { IpcChannel, IpcContract, IpcEventChannel, PosCloudApi } from '../shared/ipc'
+import type {
+  IpcChannel,
+  IpcContract,
+  IpcEventChannel,
+  PosCloudApi,
+  UpdateState,
+} from '../shared/ipc'
 
 function invoke<C extends IpcChannel>(
   channel: C,
@@ -31,9 +37,19 @@ const api: PosCloudApi = {
   setAutoSend: (enabled) => invoke('settings:setAutoSend', enabled),
   getStartWithWindows: () => invoke('settings:getStartWithWindows'),
   setStartWithWindows: (enabled) => invoke('settings:setStartWithWindows', enabled),
+  getAutoUpdate: () => invoke('settings:getAutoUpdate'),
+  setAutoUpdate: (enabled) => invoke('settings:setAutoUpdate', enabled),
   isTutorialSeen: () => invoke('tutorial:isSeen'),
   markTutorialSeen: () => invoke('tutorial:markSeen'),
+  getUpdateState: () => invoke('update:getState'),
+  onUpdateStateChanged: (listener) => {
+    const channel: IpcEventChannel = 'update:changed'
+    const callback = (_event: IpcRendererEvent, state: UpdateState) => listener(state)
+    ipcRenderer.on(channel, callback)
+    return () => ipcRenderer.removeListener(channel, callback)
+  },
   checkForUpdates: () => invoke('update:check'),
+  downloadUpdate: () => invoke('update:download'),
   restartToUpdate: () => invoke('update:restart'),
   getStations: () => invoke('stations:get'),
   setStationRoute: (stationId, route) => invoke('stations:setRoute', stationId, route),

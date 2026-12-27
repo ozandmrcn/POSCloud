@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, ipcMain } from 'electron'
+import { autoUpdater } from 'electron-updater'
 import { statusMessageKey } from '../shared/connection-status'
 import { resolveLanguage, translate } from '../shared/i18n'
 import { HIDDEN_ARG, windowsAutoStart } from './auto-start'
@@ -175,6 +176,12 @@ function start(): void {
       if (!printerName) return
       await requestTestPrint({ baseUrl: apiUrl() }, token.token.accessToken, printerName, 80)
     }
+    const updater = createUpdater({
+      source: autoUpdater,
+      packaged: app.isPackaged,
+      autoUpdate: () => readSettings(settingsFile).autoUpdate === true,
+      onChange: (state) => mainWindow?.webContents.send('update:changed', state),
+    })
     const handlers = createHandlers({
       version: app.getVersion(),
       systemLocale: app.getPreferredSystemLanguages()[0] ?? app.getLocale(),
@@ -191,7 +198,7 @@ function start(): void {
         mainWindow
           ? (await mainWindow.webContents.getPrintersAsync()).map((printer) => printer.name)
           : [],
-      updater: createUpdater(),
+      updater,
       recentPrints: () =>
         (queue?.recent(10) ?? []).map(({ id, station, status: result, at }) => ({
           id,
