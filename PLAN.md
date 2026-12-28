@@ -165,7 +165,7 @@ so a printer PC gets no more rights than it needs. Needs a server that lets a pa
 - [x] 10.2 New layout for kitchen tickets, bill summaries and payment slips at 58 and 80 mm: aligned
   item, quantity and amount columns, clear total, notes easy to read. The owner approves samples first.
 
-## Phase 11: The area name on prints
+## Phase 11: The area name and several stations on one ticket
 
 Owner request (2026-12-29): a cafe with several areas (main hall, terrace, garden) sees which one a table is in.
 
@@ -175,6 +175,10 @@ Owner request (2026-12-29): a cafe with several areas (main hall, terrace, garde
     slip: beside the table name, wrapping when it is long.
   - Without an area the layout does not change; no empty line. The app never looks the name up itself.
   - Tests: with and without an area, no table, long names, Turkish characters, escaping, 58 and 80 mm.
+- [ ] 11.2 A kitchen ticket may carry several stations (kitchen and bar on one printer): one paper, with the station
+  name as a heading above its products. Wait until the service's Swagger shows the field. A ticket with one station
+  looks as it does today. The business chooses this in the web app; there is no setting here.
+  - Tests: one and several stations, notes, late and reprint marks, long lists, 58 and 80 mm.
 
-Checked on the same day: the app does not split an order. It prints one page per job, and one order arriving as
-several jobs is solved on the service side, so nothing changes here for that.
+Checked on the same day: the app does not split an order, it prints one page per job. One order arriving as several
+jobs is solved on the service side.
