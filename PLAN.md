@@ -164,3 +164,17 @@ so a printer PC gets no more rights than it needs. Needs a server that lets a pa
 - [ ] 10.1 Print a sheet of table codes (QR images) sent by the service.
 - [x] 10.2 New layout for kitchen tickets, bill summaries and payment slips at 58 and 80 mm: aligned
   item, quantity and amount columns, clear total, notes easy to read. The owner approves samples first.
+
+## Phase 11: The area name on prints
+
+Owner request (2026-12-29): a cafe with several areas (main hall, terrace, garden) sees which one a table is in.
+
+- [ ] 11.1 Kitchen tickets, bill summaries and payment slips print the area name with the table name, when the job
+  carries one (an optional field; wait until the service's Swagger shows it).
+  - Kitchen ticket: a line of its own above the table name, which stays the largest text. Bill summary and payment
+    slip: beside the table name, wrapping when it is long.
+  - Without an area the layout does not change; no empty line. The app never looks the name up itself.
+  - Tests: with and without an area, no table, long names, Turkish characters, escaping, 58 and 80 mm.
+
+Checked on the same day: the app does not split an order. It prints one page per job, and one order arriving as
+several jobs is solved on the service side, so nothing changes here for that.
