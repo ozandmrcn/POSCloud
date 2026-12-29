@@ -1,5 +1,6 @@
+import qrcode from 'qrcode-generator'
 import { translate, type Language } from '../../shared/i18n'
-import type { PrintJob, PrintJobLine, PrintJobPayload } from '../print-jobs-api'
+import type { PrintJob, PrintJobLine, PrintJobPayload, TableCode } from '../print-jobs-api'
 
 /** Width the printer can actually mark, a bit narrower than the roll. */
 const PRINTABLE_MM: Record<number, number> = { 58: 48, 80: 72 }
@@ -133,6 +134,43 @@ function receiptBody(job: PrintJob, payload: PrintJobPayload, language: Language
   ].join('')
 }
 
+/** Blank modules a scanner needs around the code. */
+const QR_QUIET_MODULES = 4
+
+/** Drawn as vector squares, so it stays sharp at any printer resolution. */
+function qrSvg(text: string): string {
+  const code = qrcode(0, 'M')
+  code.addData(text)
+  code.make()
+  const count = code.getModuleCount()
+  let path = ''
+  for (let row = 0; row < count; row++) {
+    for (let column = 0; column < count; column++) {
+      if (!code.isDark(row, column)) continue
+      path += `M${column + QR_QUIET_MODULES} ${row + QR_QUIET_MODULES}h1v1h-1z`
+    }
+  }
+  const size = count + 2 * QR_QUIET_MODULES
+  return `<svg class="qr" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges"><path d="${path}"/></svg>`
+}
+
+/** One block per table, with a dashed line to cut along. */
+function tableCodesBody(payload: PrintJobPayload, codes: TableCode[]): string {
+  const blocks = codes.map(
+    (code) =>
+      `<div class="code">${line(payload.businessName, 'business')}${line(code.tableName, 'table')}${qrSvg(code.url)}</div>`,
+  )
+  return blocks.join('') + line(payload.noFiscalValueText, 'fiscal')
+}
+
+function body(job: PrintJob, payload: PrintJobPayload, language: Language): string {
+  if (job.kind === 'KITCHEN_TICKET') return kitchenBody(job, payload, language)
+  // The message of such a job is for versions that cannot draw the codes.
+  const codes = job.kind === 'TABLE_CODES' ? (payload.tableCodes ?? []) : []
+  if (codes.length > 0) return tableCodesBody(payload, codes)
+  return receiptBody(job, payload, language)
+}
+
 /**
  * The whole page for one job. The text and money come from the server's snapshot; nothing is
  * computed here. Returns null when the job has no content to print.
@@ -171,8 +209,10 @@ export function renderJobHtml(job: PrintJob, language: Language): string | null 
   .fiscal { text-align: center; font-weight: 700; border: 1px solid #000; padding: 2px; margin-top: 6px; }
   hr { border: 0; border-top: 1px dashed #000; margin: 5px 0; }
   hr.solid { border-top: 2px solid #000; }
+  .code { break-inside: avoid; border-bottom: 1px dashed #000; padding: 4mm 0; }
+  .qr { display: block; width: 80%; margin: 0 auto; fill: #000; }
 </style>
 </head>
-<body>${job.kind === 'KITCHEN_TICKET' ? kitchenBody(job, payload, language) : receiptBody(job, payload, language)}</body>
+<body>${body(job, payload, language)}</body>
 </html>`
 }

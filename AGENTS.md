@@ -69,8 +69,9 @@ Anyone can read every file and every commit, forever. So:
 
 - In scope: sign in, choose a business, pair the PC, pick stations and products, map stations to local
   printers, receive and queue print jobs, print them, report the result, a test print, the auto-send
-  switch, start with Windows, a first-run tutorial, an installer and automatic updates.
-- Out of scope: taking orders, bills, payments, reports, menus beyond "which products print here", fiscal
+  switch, start with Windows, a first-run tutorial, an installer and automatic updates, and opening the web
+  app's TV menu page on chosen monitors (the app never draws a menu; printing comes first).
+- Out of scope: taking orders, bills, payments, reports, drawing or editing menus, fiscal
   cash registers, printer drivers, macOS and Linux (later, if the owner asks).
 - The server decides what prints where. The app never builds a document from its own data; it renders the
   job payload it receives.
@@ -78,7 +79,7 @@ Anyone can read every file and every commit, forever. So:
 ## Stack
 
 Electron, TypeScript (strict), npm, electron-vite (Vite for main, preload and renderer), React, Tailwind
-CSS 4, lucide-react icons, socket.io-client, electron-builder (NSIS installer), electron-updater (GitHub
+CSS 4, lucide-react icons, socket.io-client, qrcode-generator (table codes), electron-builder (NSIS installer), electron-updater (GitHub
 Releases of this repo), Vitest, ESLint, Prettier. Use the current stable versions when Phase 0 starts and
 read their current docs; do not write Electron or electron-builder APIs from memory.
 

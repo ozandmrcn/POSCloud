@@ -161,6 +161,74 @@ so a printer PC gets no more rights than it needs. Needs a server that lets a pa
 
 ## Phase 10: Table codes and new print layouts
 
-- [ ] 10.1 Print a sheet of table codes (QR images) sent by the service.
+- [x] 10.1 Print a sheet of table codes (QR images) sent by the service.
 - [x] 10.2 New layout for kitchen tickets, bill summaries and payment slips at 58 and 80 mm: aligned
   item, quantity and amount columns, clear total, notes easy to read. The owner approves samples first.
+
+## Phase 11: The area name and several stations on one ticket
+
+Owner request (2026-12-29): a cafe with several areas (main hall, terrace, garden) sees which one a table is in.
+
+- [x] 11.1 Kitchen tickets, bill summaries and payment slips print the area name with the table name, when the job
+  carries one (an optional field; wait until the service's Swagger shows it).
+  - Kitchen ticket: a line of its own above the table name, which stays the largest text. Bill summary and payment
+    slip: beside the table name, wrapping when it is long.
+  - Without an area the layout does not change; no empty line. The app never looks the name up itself.
+  - Tests: with and without an area, no table, long names, Turkish characters, escaping, 58 and 80 mm.
+- [x] 11.2 A kitchen ticket may carry several stations (kitchen and bar on one printer): one paper, with the station
+  name as a heading above its products. Wait until the service's Swagger shows the field. A ticket with one station
+  looks as it does today. The business chooses this in the web app; there is no setting here.
+  - Tests: one and several stations, notes, late and reprint marks, long lists, 58 and 80 mm.
+
+Checked on the same day: the app does not split an order, it prints one page per job. One order arriving as several
+jobs is solved on the service side.
+
+## Phase 12: One template, decided outside this app
+
+Owner decision (2026-12-29): the business chooses the look of every print in the web or mobile app, the service draws
+the page, and this app prints it as it is. The app has no design of its own any more.
+
+- [x] 12.1 When a job carries a finished page (proposed: `payload.document = { html, widthMm }`), print exactly that
+  page at that width. Wait until the service's Swagger shows the field, and use its names.
+  - Kitchen tickets, bill summaries, payment slips and the test page. The app adds, translates and hides nothing; the
+    "late" and "reprint" marks and the non-fiscal wording are already in the page.
+  - The page is foreign content: no scripts, no external files, no navigation, no access to the app.
+  - A job without a page still uses `templates.ts`, so the app works before and after the service is updated.
+  - Tests: with and without a page, a script or an external address in it does nothing, 58 and 80 mm, Turkish
+    characters.
+- [ ] 12.2 One release later, when every job carries a page: remove `templates.ts` and its texts.
+  - A job without a page is then reported as failed, never printed empty.
+
+If the service offers the page before Phase 11 is started, 11.1 and 11.2 need no work here: the page already holds the
+area and the station headings.
+
+Done that way: the service's finished page carries both, so 11.1 and 11.2 added no code here.
+
+## Phase 13: TV menu screens
+
+Owner request (2026-12-29): a cafe shows its menu on one or several TVs connected to this computer. The web app draws the
+menu; this app only opens it on the right monitors, so nobody has to open a browser or press full screen after a
+restart. Optional: the menu also works in a normal browser.
+
+This widens the scope: until now the app only prints. Printing stays the first job, and nothing here may delay it or stop it.
+
+- [x] 13.1 Update "Scope" in `AGENTS.md`: opening the TV menu page on chosen monitors is in scope, drawing a menu is not.
+- [ ] 13.2 "TV screens" in the app: a list of the connected monitors with "Show numbers", which puts a large number on each.
+  For each monitor: off, or show the TV menu. Off everywhere by default.
+  - The page of the web app is opened there, full screen, without a frame. Number, PIN and the choice of the screen are
+    typed on that page once; this app neither sees nor stores them.
+  - The address of the web app comes from the build environment, like the API address, and is never committed.
+- [ ] 13.3 The screens open when the app starts with Windows, also while the app itself stays hidden in the tray.
+  - A monitor is recognised after a restart. If it is missing, its screen waits and opens when it is back; it never
+    covers the monitor the cashier works on.
+  - A page that crashes or does not load is opened again, with growing pauses. The monitors do not sleep while a screen
+    is shown, and the mouse pointer is hidden there.
+- [ ] 13.4 The page is foreign content: an own storage apart from this app, no access to the app, no other address, no new
+  windows, no downloads, no permissions except keeping the screen awake.
+- [ ] 13.5 Leaving: Escape on the screen, or "Close" in the tray menu. Closing the screens never stops printing.
+  - Tests: none, one and three monitors, a monitor unplugged and back, changed order, crash, no internet at start, another
+    address is refused, printing while the screens run.
+- [ ] 13.6 (human) One day on a computer with two TVs and a printer; look at the memory. The 150 MB of the idle app do not
+  include open screens; write the measured number in the README.
+
+Wait with 13.2 until the web app has the page.

@@ -11,6 +11,7 @@ import { readDefaultPrinter } from './default-printer'
 import { denyPermissions, hardenApp } from './harden'
 import { registerIpc } from './ipc'
 import { MemorySessionStore } from './session-store'
+import { finishedPage } from './printing/finished-page'
 import { printHtml } from './printing/print-html'
 import { PrintQueue } from './printing/print-queue'
 import { filePrintStore } from './printing/print-store'
@@ -137,9 +138,12 @@ function start(): void {
         if (!mainWindow) throw new Error('No window')
         return (await mainWindow.webContents.getPrintersAsync()).map((printer) => printer.name)
       },
-      render: (job) => renderJobHtml(job, currentLanguage()),
+      render: (job) => finishedPage(job)?.html ?? renderJobHtml(job, currentLanguage()),
       print: (html, job) =>
-        printHtml(html, { printerName: job.printerName ?? '', paperWidth: job.paperWidth }),
+        printHtml(html, {
+          printerName: job.printerName ?? '',
+          paperWidth: finishedPage(job)?.paperWidth ?? job.paperWidth,
+        }),
       report: async (result) => {
         const token = await deviceTokenManager.getToken()
         if (!token.ok) return 'retry'

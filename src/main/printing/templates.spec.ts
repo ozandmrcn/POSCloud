@@ -74,6 +74,22 @@ describe('renderJobHtml', () => {
     expect(printableWidthMm(58)).toBe(48)
   })
 
+  it('draws a QR code for every table instead of the message', () => {
+    const base = job().payload!
+    const tableCodes = [
+      { tableId: 't1', tableName: 'Bahçe 1', url: 'https://example.com/t/abc' },
+      { tableId: 't2', tableName: 'Bahçe <2>', url: 'https://example.com/t/def' },
+    ]
+    const payload = { ...base, lines: [], message: 'Update the app', tableCodes }
+    const html = renderJobHtml(job({ kind: 'TABLE_CODES', paperWidth: 58, payload }), 'tr') ?? ''
+
+    expect(html.match(/<svg class="qr"/g)).toHaveLength(2)
+    expect(html).toContain('Bahçe 1')
+    expect(html).toContain('Bahçe &lt;2&gt;')
+    expect(html).not.toContain('Update the app')
+    expect(html).not.toContain('https://example.com')
+  })
+
   it('has nothing to print without content', () => {
     expect(renderJobHtml(job({ payload: null }), 'en')).toBeNull()
   })
