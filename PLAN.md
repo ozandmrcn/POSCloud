@@ -212,7 +212,7 @@ restart. Optional: the menu also works in a normal browser.
 
 This widens the scope: until now the app only prints. Printing stays the first job, and nothing here may delay it or stop it.
 
-- [ ] 13.1 Update "Scope" in `AGENTS.md`: opening the TV menu page on chosen monitors is in scope, drawing a menu is not.
+- [x] 13.1 Update "Scope" in `AGENTS.md`: opening the TV menu page on chosen monitors is in scope, drawing a menu is not.
 - [ ] 13.2 "TV screens" in the app: a list of the connected monitors with "Show numbers", which puts a large number on each.
   For each monitor: off, or show the TV menu. Off everywhere by default.
   - The page of the web app is opened there, full screen, without a frame. Number, PIN and the choice of the screen are
