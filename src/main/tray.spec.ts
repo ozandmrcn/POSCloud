@@ -30,4 +30,21 @@ describe('trayMenu', () => {
     ])
     expect(menu[1]?.enabled).toBe(false)
   })
+
+  it('offers to close shown TV screens and to open closed ones', () => {
+    const labels = () => ({
+      open: 'Open',
+      testPage: 'Print test page',
+      quit: 'Quit',
+      openTv: 'Open TV screens',
+      closeTv: 'Close TV screens',
+    })
+    for (const [state, label] of [
+      ['open', 'Close TV screens'],
+      ['closed', 'Open TV screens'],
+    ] as const) {
+      const menu = trayMenu({ ...options, getMenuLabels: labels, tvScreens: () => state })
+      expect(menu.map((item) => item.label)).toContain(label)
+    }
+  })
 })

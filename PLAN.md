@@ -213,22 +213,20 @@ restart. Optional: the menu also works in a normal browser.
 This widens the scope: until now the app only prints. Printing stays the first job, and nothing here may delay it or stop it.
 
 - [x] 13.1 Update "Scope" in `AGENTS.md`: opening the TV menu page on chosen monitors is in scope, drawing a menu is not.
-- [ ] 13.2 "TV screens" in the app: a list of the connected monitors with "Show numbers", which puts a large number on each.
+- [x] 13.2 "TV screens" in the app: a list of the connected monitors with "Show numbers", which puts a large number on each.
   For each monitor: off, or show the TV menu. Off everywhere by default.
   - The page of the web app is opened there, full screen, without a frame. Number, PIN and the choice of the screen are
     typed on that page once; this app neither sees nor stores them.
   - The address of the web app comes from the build environment, like the API address, and is never committed.
-- [ ] 13.3 The screens open when the app starts with Windows, also while the app itself stays hidden in the tray.
+- [x] 13.3 The screens open when the app starts with Windows, also while the app itself stays hidden in the tray.
   - A monitor is recognised after a restart. If it is missing, its screen waits and opens when it is back; it never
     covers the monitor the cashier works on.
   - A page that crashes or does not load is opened again, with growing pauses. The monitors do not sleep while a screen
     is shown, and the mouse pointer is hidden there.
-- [ ] 13.4 The page is foreign content: an own storage apart from this app, no access to the app, no other address, no new
+- [x] 13.4 The page is foreign content: an own storage apart from this app, no access to the app, no other address, no new
   windows, no downloads, no permissions except keeping the screen awake.
-- [ ] 13.5 Leaving: Escape on the screen, or "Close" in the tray menu. Closing the screens never stops printing.
+- [x] 13.5 Leaving: Escape on the screen, or "Close" in the tray menu. Closing the screens never stops printing.
   - Tests: none, one and three monitors, a monitor unplugged and back, changed order, crash, no internet at start, another
     address is refused, printing while the screens run.
 - [ ] 13.6 (human) One day on a computer with two TVs and a printer; look at the memory. The 150 MB of the idle app do not
   include open screens; write the measured number in the README.
-
-Wait with 13.2 until the web app has the page.

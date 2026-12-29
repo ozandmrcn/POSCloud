@@ -8,7 +8,7 @@ import {
   getDeviceMe,
   printSettings,
 } from './api-client'
-import type { RecentPrint } from '../shared/ipc'
+import type { RecentPrint, TvState } from '../shared/ipc'
 import type { IpcHandlers } from './ipc'
 import { requestTestPrint } from './print-jobs-api'
 import { listStations, setStationRoute } from './stations-api'
@@ -16,6 +16,7 @@ import type { AutoStart } from './auto-start'
 import type { Updater } from './updater'
 import {
   isBoolean,
+  isDisplayId,
   isLoginInput,
   isPaperWidth,
   isPrinterName,
@@ -37,6 +38,12 @@ export interface RealtimeControl {
   stop: () => void
 }
 
+export interface TvControl {
+  state: () => TvState
+  setMonitor: (id: number, enabled: boolean) => void
+  identify: () => void
+}
+
 export interface HandlerContext {
   version: string
   systemLocale: string
@@ -52,6 +59,7 @@ export interface HandlerContext {
   autoStart?: AutoStart
   updater?: Updater
   listPrinters?: () => Promise<string[]>
+  tv?: TvControl
 }
 
 export function createHandlers({
@@ -69,6 +77,7 @@ export function createHandlers({
   autoStart,
   updater,
   listPrinters = () => Promise.resolve([]),
+  tv,
 }: HandlerContext): IpcHandlers {
   const autoSend = async (enabled?: boolean) => {
     const token = await deviceTokenManager.getToken()
@@ -76,7 +85,24 @@ export function createHandlers({
     return printSettings({ baseUrl: apiUrl }, token.token.accessToken, enabled)
   }
 
+  const tvState = (): TvState => tv?.state() ?? { available: false, monitors: [] }
+
   return {
+    'tv:get': { parse: noArgs, run: tvState },
+    'tv:setMonitor': {
+      parse: twoArgs(isDisplayId, isBoolean),
+      run: (id, enabled) => {
+        tv?.setMonitor(id, enabled)
+        return tvState()
+      },
+    },
+    'tv:identify': {
+      parse: noArgs,
+      run: () => {
+        tv?.identify()
+        return true
+      },
+    },
     'stations:get': {
       parse: noArgs,
       run: async () => {

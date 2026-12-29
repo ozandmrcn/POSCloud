@@ -1,10 +1,10 @@
 import { join } from 'node:path'
-import { app, BrowserWindow, ipcMain } from 'electron'
+import { app, BrowserWindow, ipcMain, powerSaveBlocker, screen } from 'electron'
 import { autoUpdater } from 'electron-updater'
 import { statusMessageKey } from '../shared/connection-status'
 import { resolveLanguage, translate } from '../shared/i18n'
 import { HIDDEN_ARG, windowsAutoStart } from './auto-start'
-import { apiUrl } from './config'
+import { apiUrl, webUrl } from './config'
 import { ConnectionStatusService } from './connection-status'
 import { createHandlers } from './handlers'
 import { readDefaultPrinter } from './default-printer'
@@ -23,6 +23,10 @@ import { PrintersController } from './printers'
 import { reportPrintResult, requestTestPrint } from './print-jobs-api'
 import { RealtimeClient } from './realtime-client'
 import { TrayController } from './tray'
+import { orderDisplays, TvScreens, type TvDisplay } from './tv/tv-screens'
+import { isTvContents } from './tv/tv-session'
+import { fileTvStore } from './tv/tv-store'
+import { openTvWindow, showMonitorNumber } from './tv/tv-window'
 import { createUpdater } from './updater'
 import { appUrl, createMainWindow } from './window'
 
@@ -52,7 +56,7 @@ function start(): void {
   app.enableSandbox()
   // Also the name of the Windows start entry; the uninstaller removes it.
   app.setAppUserModelId('com.poscloud.desktop')
-  hardenApp()
+  hardenApp(isTvContents)
   app.on('second-instance', () => {
     if (app.isReady()) showMainWindow()
   })
@@ -72,6 +76,8 @@ function start(): void {
         readSettings(settingsFile).language,
         app.getPreferredSystemLanguages()[0] ?? app.getLocale(),
       )
+    // Null until the screen module may be used, and in a build without the web app's address.
+    let tv: TvScreens | null = null
     const tray = new TrayController({
       getStatus: () => status.get(),
       getStatusLabel: (current) =>
@@ -83,9 +89,14 @@ function start(): void {
         open: translate(currentLanguage(), 'trayOpen'),
         testPage: translate(currentLanguage(), 'trayTestPage'),
         quit: translate(currentLanguage(), 'trayQuit'),
+        openTv: translate(currentLanguage(), 'trayOpenTv'),
+        closeTv: translate(currentLanguage(), 'trayCloseTv'),
       }),
       canPrintTestPage: () => deviceStore.has(),
       printTestPage: () => void printTestPage(),
+      tvScreens: () => tv?.state() ?? 'none',
+      openTvScreens: () => tv?.openAll(),
+      closeTvScreens: () => tv?.closeAll(),
       activate: () => showMainWindow(),
       quit: () => app.quit(),
     })
@@ -186,6 +197,32 @@ function start(): void {
       autoUpdate: () => readSettings(settingsFile).autoUpdate === true,
       onChange: (state) => mainWindow?.webContents.send('update:changed', state),
     })
+    const displays = (): TvDisplay[] => {
+      const primary = screen.getPrimaryDisplay().id
+      return screen.getAllDisplays().map(({ id, label, bounds }) => ({
+        id,
+        label,
+        bounds,
+        primary: id === primary,
+      }))
+    }
+    if (webUrl()) {
+      let sleepBlocker: number | null = null
+      tv = new TvScreens({
+        webUrl: webUrl(),
+        store: fileTvStore(join(app.getPath('userData'), 'tv.json')),
+        displays,
+        openWindow: (bounds, events) => openTvWindow(webUrl(), bounds, events),
+        keepAwake: (on) => {
+          if (sleepBlocker !== null) powerSaveBlocker.stop(sleepBlocker)
+          sleepBlocker = on ? powerSaveBlocker.start('prevent-display-sleep') : null
+        },
+        onChange: () => {
+          tray.refresh()
+          mainWindow?.webContents.send('tv:changed')
+        },
+      })
+    }
     const handlers = createHandlers({
       version: app.getVersion(),
       systemLocale: app.getPreferredSystemLanguages()[0] ?? app.getLocale(),
@@ -203,6 +240,14 @@ function start(): void {
           ? (await mainWindow.webContents.getPrintersAsync()).map((printer) => printer.name)
           : [],
       updater,
+      tv: {
+        state: () => ({ available: tv !== null, monitors: tv?.list() ?? [] }),
+        setMonitor: (id, enabled) => tv?.setEnabled(id, enabled),
+        identify: () =>
+          orderDisplays(displays()).forEach((display, index) =>
+            showMonitorNumber(display.bounds, index + 1),
+          ),
+      },
       recentPrints: () =>
         (queue?.recent(10) ?? []).map(({ id, station, status: result, at }) => ({
           id,
@@ -219,6 +264,11 @@ function start(): void {
       writeSettings(settingsFile, { ...settings, autoStartConfigured: true })
     }
     showMainWindow(process.argv.includes(HIDDEN_ARG))
+    // Also after a start with Windows, while the app itself stays in the tray.
+    tv?.sync()
+    for (const event of ['display-added', 'display-removed', 'display-metrics-changed']) {
+      screen.on(event as 'display-added', () => tv?.sync())
+    }
     void deviceTokenManager.start().then(async (outcome) => {
       if (outcome.ok || (await deviceStore.load())) connection.start()
     })

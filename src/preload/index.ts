@@ -62,6 +62,15 @@ const api: PosCloudApi = {
     ipcRenderer.on(channel, callback)
     return () => ipcRenderer.removeListener(channel, callback)
   },
+  getTvState: () => invoke('tv:get'),
+  setTvMonitor: (id, enabled) => invoke('tv:setMonitor', id, enabled),
+  identifyMonitors: () => invoke('tv:identify'),
+  onTvChanged: (listener) => {
+    const channel: IpcEventChannel = 'tv:changed'
+    const callback = () => listener()
+    ipcRenderer.on(channel, callback)
+    return () => ipcRenderer.removeListener(channel, callback)
+  },
   onDeviceRevoked: (listener) => {
     const channel: IpcEventChannel = 'device:revoked'
     const callback = () => listener()

@@ -43,6 +43,10 @@ export function isUuid(value: unknown): value is string {
   return typeof value === 'string' && UUID.test(value)
 }
 
+export function isDisplayId(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value)
+}
+
 export function isBoolean(value: unknown): value is boolean {
   return typeof value === 'boolean'
 }

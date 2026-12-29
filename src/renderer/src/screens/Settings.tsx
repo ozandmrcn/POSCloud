@@ -6,6 +6,7 @@ import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { Select } from '../components/Select'
 import { Switch } from '../components/Switch'
+import { TvScreensCard } from '../components/TvScreensCard'
 import { UpdateStatus } from '../components/UpdateStatus'
 
 interface SettingsProps {
@@ -107,6 +108,7 @@ export function Settings({
           }
         />
       </Card>
+      <TvScreensCard language={language} />
       <Card>
         <Select
           label={translate(language, 'language')}
