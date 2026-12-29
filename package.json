@@ -1,7 +1,7 @@
 {
   "name": "pos-cloud",
   "productName": "POS Cloud",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Prints a cafe's kitchen tickets and bill summaries on the PC's printers.",
   "private": true,
   "main": "./out/main/index.js",
