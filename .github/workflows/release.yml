@@ -31,6 +31,8 @@ jobs:
       - run: npm run build
         env:
           POS_API_URL: ${{ secrets.POS_API_URL }}
+          # Without this secret the release has no TV menu screens.
+          POS_WEB_URL: ${{ secrets.POS_WEB_URL }}
       - run: npx electron-builder --win --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

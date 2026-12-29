@@ -223,7 +223,7 @@ This widens the scope: until now the app only prints. Printing stays the first j
     covers the monitor the cashier works on.
   - A page that crashes or does not load is opened again, with growing pauses. The monitors do not sleep while a screen
     is shown, and the mouse pointer is hidden there.
-- [ ] 13.4 The page is foreign content: an own storage apart from this app, no access to the app, no other address, no new
+- [x] 13.4 The page is foreign content: an own storage apart from this app, no access to the app, no other address, no new
   windows, no downloads, no permissions except keeping the screen awake.
 - [ ] 13.5 Leaving: Escape on the screen, or "Close" in the tray menu. Closing the screens never stops printing.
   - Tests: none, one and three monitors, a monitor unplugged and back, changed order, crash, no internet at start, another
