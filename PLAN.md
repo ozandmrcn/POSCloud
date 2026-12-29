@@ -182,3 +182,22 @@ Owner request (2026-12-29): a cafe with several areas (main hall, terrace, garde
 
 Checked on the same day: the app does not split an order, it prints one page per job. One order arriving as several
 jobs is solved on the service side.
+
+## Phase 12: One template, decided outside this app
+
+Owner decision (2026-12-29): the business chooses the look of every print in the web or mobile app, the service draws
+the page, and this app prints it as it is. The app has no design of its own any more.
+
+- [ ] 12.1 When a job carries a finished page (proposed: `payload.document = { html, widthMm }`), print exactly that
+  page at that width. Wait until the service's Swagger shows the field, and use its names.
+  - Kitchen tickets, bill summaries, payment slips and the test page. The app adds, translates and hides nothing; the
+    "late" and "reprint" marks and the non-fiscal wording are already in the page.
+  - The page is foreign content: no scripts, no external files, no navigation, no access to the app.
+  - A job without a page still uses `templates.ts`, so the app works before and after the service is updated.
+  - Tests: with and without a page, a script or an external address in it does nothing, 58 and 80 mm, Turkish
+    characters.
+- [ ] 12.2 One release later, when every job carries a page: remove `templates.ts` and its texts.
+  - A job without a page is then reported as failed, never printed empty.
+
+If the service offers the page before Phase 11 is started, 11.1 and 11.2 need no work here: the page already holds the
+area and the station headings.
