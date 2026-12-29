@@ -55,6 +55,24 @@ export type UpdateState =
   | { status: 'download_failed'; version: string }
   | { status: 'ready'; version: string }
 
+export interface TvMonitorInfo {
+  id: number
+  /** The number "Show numbers" puts on it; null while the monitor is not connected. */
+  number: number | null
+  width: number
+  height: number
+  /** The cashier's monitor, which never shows the menu. */
+  primary: boolean
+  enabled: boolean
+  connected: boolean
+}
+
+export interface TvState {
+  /** False in a build without the web app's address. */
+  available: boolean
+  monitors: TvMonitorInfo[]
+}
+
 export type PaperWidth = 58 | 80
 
 export interface StationRoute {
@@ -102,6 +120,9 @@ export interface IpcContract {
   'device:getStatus': { args: []; result: DeviceStatus }
   'status:get': { args: []; result: ConnectionStatus }
   'device:changeBusiness': { args: []; result: ChangeBusinessResult }
+  'tv:get': { args: []; result: TvState }
+  'tv:setMonitor': { args: [number, boolean]; result: TvState }
+  'tv:identify': { args: []; result: boolean }
 }
 
 export type PairDeviceResult =
@@ -116,6 +137,7 @@ export interface IpcEventContract {
   'status:changed': [ConnectionStatus]
   'prints:changed': []
   'update:changed': [UpdateState]
+  'tv:changed': []
 }
 
 export type IpcEventChannel = keyof IpcEventContract
@@ -152,4 +174,8 @@ export interface PosCloudApi {
   downloadUpdate: () => Promise<boolean>
   restartToUpdate: () => Promise<boolean>
   onRecentPrintsChanged: (listener: () => void) => () => void
+  getTvState: () => Promise<TvState>
+  setTvMonitor: (id: number, enabled: boolean) => Promise<TvState>
+  identifyMonitors: () => Promise<boolean>
+  onTvChanged: (listener: () => void) => () => void
 }

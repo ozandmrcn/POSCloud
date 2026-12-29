@@ -5,7 +5,17 @@ import { createStatusIcon } from './tray-icon'
 export interface TrayOptions {
   getStatus: () => ConnectionStatus
   getStatusLabel: (status: ConnectionStatus) => string
-  getMenuLabels: () => { open: string; testPage: string; quit: string }
+  getMenuLabels: () => {
+    open: string
+    testPage: string
+    quit: string
+    openTv?: string
+    closeTv?: string
+  }
+  /** Whether TV menu screens are shown now, chosen but closed, or not in use. */
+  tvScreens?: () => 'open' | 'closed' | 'none'
+  openTvScreens?: () => void
+  closeTvScreens?: () => void
   /** False while the PC is not paired: there is nothing to ask for a test page. */
   canPrintTestPage: () => boolean
   printTestPage: () => void
@@ -19,6 +29,13 @@ export function trayTooltip(status: ConnectionStatus, label: string): string {
 
 export function trayMenu(options: TrayOptions): MenuItemConstructorOptions[] {
   const labels = options.getMenuLabels()
+  const tv = options.tvScreens?.() ?? 'none'
+  const tvItem: MenuItemConstructorOptions[] =
+    tv === 'open'
+      ? [{ label: labels.closeTv, click: () => options.closeTvScreens?.() }]
+      : tv === 'closed'
+        ? [{ label: labels.openTv, click: () => options.openTvScreens?.() }]
+        : []
   return [
     { label: labels.open, click: () => options.activate() },
     {
@@ -26,6 +43,7 @@ export function trayMenu(options: TrayOptions): MenuItemConstructorOptions[] {
       enabled: options.canPrintTestPage(),
       click: () => options.printTestPage(),
     },
+    ...tvItem,
     { type: 'separator' },
     { label: labels.quit, click: () => options.quit() },
   ]

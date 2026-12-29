@@ -33,6 +33,12 @@ Nothing else: no VPN, no router settings, no extra programs.
 3. Choose which stations this PC prints, and a printer for each.
 4. Print a test page. Then keep the app running: it waits next to the clock and prints what arrives.
 
+## TV menu
+
+Connect a TV or a second monitor to the PC, open **Settings** and switch it on under **TV screens**. The
+monitor shows your TV menu; type the number and PIN there once. It opens again when the PC starts.
+Press **Esc** on that screen to close it.
+
 ## For developers
 
 Electron, TypeScript, React and Tailwind CSS. Node.js 22.13 or newer.
@@ -53,7 +59,8 @@ npm run dev
 | `npm run dist`      | Build the Windows installer into `release/`   |
 
 `POS_API_URL` is read at build time and must use `https:`. `http://localhost` and `http://127.0.0.1`
-work only with `npm run dev`. All network calls happen in the main process; the window talks to it
+work only with `npm run dev`. `POS_WEB_URL` (optional, same rules) is the web app's address; without it there
+are no TV screens. All network calls happen in the main process; the window talks to it
 through the small API in `src/preload`.
 
 The rules for this repository are in [AGENTS.md](AGENTS.md) and the plan is in [PLAN.md](PLAN.md).
