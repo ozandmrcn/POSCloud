@@ -1,6 +1,12 @@
 import type { DeviceToken } from './device-token'
 
-export const PRINT_JOB_KINDS = ['KITCHEN_TICKET', 'BILL_SUMMARY', 'PAYMENT_SLIP', 'TEST'] as const
+export const PRINT_JOB_KINDS = [
+  'KITCHEN_TICKET',
+  'BILL_SUMMARY',
+  'PAYMENT_SLIP',
+  'TEST',
+  'TABLE_CODES',
+] as const
 export type PrintJobKind = (typeof PRINT_JOB_KINDS)[number]
 
 export const PRINT_JOB_STATUSES = [
@@ -21,6 +27,12 @@ export interface PrintJobLine {
   lineTotalKurus?: number
 }
 
+export interface TableCode {
+  tableId: string
+  tableName: string
+  url: string
+}
+
 export interface PrintJobPayload {
   stationName: string
   businessName: string | null
@@ -36,6 +48,8 @@ export interface PrintJobPayload {
   reprint: boolean
   createdAt: string
   noFiscalValueText: string
+  /** Only on a `TABLE_CODES` job: the app draws one QR code per address. */
+  tableCodes?: TableCode[] | null
   /** The finished page, as the business set it up; printed as it is. */
   document?: { html: string; widthMm: number } | null
 }

@@ -78,7 +78,7 @@ Anyone can read every file and every commit, forever. So:
 ## Stack
 
 Electron, TypeScript (strict), npm, electron-vite (Vite for main, preload and renderer), React, Tailwind
-CSS 4, lucide-react icons, socket.io-client, electron-builder (NSIS installer), electron-updater (GitHub
+CSS 4, lucide-react icons, socket.io-client, qrcode-generator (table codes), electron-builder (NSIS installer), electron-updater (GitHub
 Releases of this repo), Vitest, ESLint, Prettier. Use the current stable versions when Phase 0 starts and
 read their current docs; do not write Electron or electron-builder APIs from memory.
 
