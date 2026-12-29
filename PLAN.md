@@ -169,13 +169,13 @@ so a printer PC gets no more rights than it needs. Needs a server that lets a pa
 
 Owner request (2026-12-29): a cafe with several areas (main hall, terrace, garden) sees which one a table is in.
 
-- [ ] 11.1 Kitchen tickets, bill summaries and payment slips print the area name with the table name, when the job
+- [x] 11.1 Kitchen tickets, bill summaries and payment slips print the area name with the table name, when the job
   carries one (an optional field; wait until the service's Swagger shows it).
   - Kitchen ticket: a line of its own above the table name, which stays the largest text. Bill summary and payment
     slip: beside the table name, wrapping when it is long.
   - Without an area the layout does not change; no empty line. The app never looks the name up itself.
   - Tests: with and without an area, no table, long names, Turkish characters, escaping, 58 and 80 mm.
-- [ ] 11.2 A kitchen ticket may carry several stations (kitchen and bar on one printer): one paper, with the station
+- [x] 11.2 A kitchen ticket may carry several stations (kitchen and bar on one printer): one paper, with the station
   name as a heading above its products. Wait until the service's Swagger shows the field. A ticket with one station
   looks as it does today. The business chooses this in the web app; there is no setting here.
   - Tests: one and several stations, notes, late and reprint marks, long lists, 58 and 80 mm.
@@ -188,7 +188,7 @@ jobs is solved on the service side.
 Owner decision (2026-12-29): the business chooses the look of every print in the web or mobile app, the service draws
 the page, and this app prints it as it is. The app has no design of its own any more.
 
-- [ ] 12.1 When a job carries a finished page (proposed: `payload.document = { html, widthMm }`), print exactly that
+- [x] 12.1 When a job carries a finished page (proposed: `payload.document = { html, widthMm }`), print exactly that
   page at that width. Wait until the service's Swagger shows the field, and use its names.
   - Kitchen tickets, bill summaries, payment slips and the test page. The app adds, translates and hides nothing; the
     "late" and "reprint" marks and the non-fiscal wording are already in the page.
@@ -201,6 +201,8 @@ the page, and this app prints it as it is. The app has no design of its own any 
 
 If the service offers the page before Phase 11 is started, 11.1 and 11.2 need no work here: the page already holds the
 area and the station headings.
+
+Done that way: the service's finished page carries both, so 11.1 and 11.2 added no code here.
 
 ## Phase 13: TV menu screens
 

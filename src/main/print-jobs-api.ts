@@ -36,6 +36,8 @@ export interface PrintJobPayload {
   reprint: boolean
   createdAt: string
   noFiscalValueText: string
+  /** The finished page, as the business set it up; printed as it is. */
+  document?: { html: string; widthMm: number } | null
 }
 
 export interface PrintJob {
